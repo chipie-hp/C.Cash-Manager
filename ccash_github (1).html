@@ -1,0 +1,2827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0F766E">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>C.CasH - Control Every Kwacha</title>
+    <link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiQy5DYXNIIC0gQ29udHJvbCBFdmVyeSBLd2FjaGEiLCJzaG9ydF9uYW1lIjoiQy5DYXNIIiwic3RhcnRfdXJsIjoiLiIsImRpc3BsYXkiOiJzdGFuZGFsb25lIiwiYmFja2dyb3VuZF9jb2xvciI6IiMwRjc2NkUiLCJ0aGVtZV9jb2xvciI6IiMwRjc2NkUifQ==">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --primary: #0F766E;
+            --primary-dark: #0D5F58;
+            --primary-light: #14B8A6;
+            --secondary: #F59E0B;
+            --secondary-light: #FBBF24;
+            --bg: #F8FAFC;
+            --surface: #FFFFFF;
+            --surface-elevated: #FFFFFF;
+            --text-primary: #0F172A;
+            --text-secondary: #64748B;
+            --text-muted: #94A3B8;
+            --border: #E2E8F0;
+            --border-light: #F1F5F9;
+            --danger: #EF4444;
+            --danger-light: #FEE2E2;
+            --success: #10B981;
+            --success-light: #D1FAE5;
+            --warning: #F59E0B;
+            --warning-light: #FEF3C7;
+            --info: #3B82F6;
+            --info-light: #DBEAFE;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            --radius: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 20px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        [data-theme="dark"] {
+            --bg: #0F172A;
+            --surface: #1E293B;
+            --surface-elevated: #334155;
+            --text-primary: #F1F5F9;
+            --text-secondary: #94A3B8;
+            --text-muted: #64748B;
+            --border: #334155;
+            --border-light: #1E293B;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.3);
+            --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.4), 0 1px 2px -1px rgb(0 0 0 / 0.4);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.4), 0 2px 4px -2px rgb(0 0 0 / 0.4);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        html { font-size: 12px; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-size: 12px; background: var(--bg); color: var(--text-primary);
+            line-height: 1.5; overflow-x: hidden; -webkit-font-smoothing: antialiased;
+        }
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+        h1, h2, h3, h4, h5, h6 { font-size: 13.5px; font-weight: 600; color: var(--text-primary); line-height: 1.3; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        @keyframes slideDown { from { transform: translateY(-100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes scaleIn { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+        .animate-fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        .animate-slide-up { animation: slideUp 0.3s ease-out forwards; }
+        .animate-scale-in { animation: scaleIn 0.3s ease-out forwards; }
+
+        .app-container { max-width: 480px; margin: 0 auto; min-height: 100vh; position: relative; background: var(--bg); overflow-x: hidden; }
+        .page { display: none; min-height: 100vh; padding-bottom: 80px; }
+        .page.active { display: block; animation: fadeIn 0.3s ease-out; }
+
+        .app-header {
+            position: sticky; top: 0; z-index: 100; background: var(--surface);
+            backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); padding: 12px 16px;
+        }
+        .app-header .header-content { display: flex; align-items: center; justify-content: space-between; }
+        .app-header h1 { font-size: 13.5px; font-weight: 700; }
+        .app-header .logo { display: flex; align-items: center; gap: 8px; }
+        .app-header .logo-icon {
+            width: 32px; height: 32px; background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            border-radius: 8px; display: flex; align-items: center; justify-content: center;
+            color: white; font-weight: 700; font-size: 14px;
+        }
+
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            padding: 10px 16px; border-radius: 10px; border: none; font-family: inherit;
+            font-size: 12px; font-weight: 600; cursor: pointer; transition: var(--transition); text-decoration: none;
+        }
+        .btn:active { transform: scale(0.97); }
+        .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; box-shadow: 0 2px 8px rgba(15, 118, 110, 0.3); }
+        .btn-primary:hover { box-shadow: 0 4px 12px rgba(15, 118, 110, 0.4); transform: translateY(-1px); }
+        .btn-secondary { background: var(--secondary); color: white; box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3); }
+        .btn-outline { background: transparent; border: 1.5px solid var(--border); color: var(--text-primary); }
+        .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+        .btn-ghost { background: transparent; color: var(--text-secondary); padding: 8px; }
+        .btn-ghost:hover { background: var(--border-light); color: var(--text-primary); }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-sm { padding: 6px 12px; font-size: 11px; border-radius: 8px; }
+        .btn-lg { padding: 14px 24px; font-size: 13px; border-radius: 12px; width: 100%; }
+        .btn-icon { width: 36px; height: 36px; padding: 0; border-radius: 10px; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .card {
+            background: var(--surface); border-radius: var(--radius); border: 1px solid var(--border);
+            padding: 16px; transition: var(--transition);
+        }
+        .card:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
+        .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+        .card-title { font-size: 13.5px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+        .card-title i { color: var(--primary); font-size: 14px; }
+
+        .form-group { margin-bottom: 16px; }
+        .form-label { display: block; font-size: 11px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .form-input, .form-select, .form-textarea {
+            width: 100%; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 10px;
+            background: var(--surface); color: var(--text-primary); font-family: inherit; font-size: 12px;
+            transition: var(--transition); outline: none;
+        }
+        .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.1); }
+        .form-textarea { min-height: 80px; resize: vertical; }
+        .input-group { display: flex; align-items: stretch; }
+        .input-group .form-input { border-radius: 10px 0 0 10px; border-right: none; }
+        .input-group .input-addon {
+            display: flex; align-items: center; padding: 0 12px; background: var(--border-light);
+            border: 1.5px solid var(--border); border-left: none; border-radius: 0 10px 10px 0;
+            color: var(--text-secondary); font-weight: 600; font-size: 11px;
+        }
+
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%;
+            max-width: 480px; background: var(--surface); border-top: 1px solid var(--border);
+            display: flex; justify-content: space-around; padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
+            z-index: 1000; backdrop-filter: blur(20px);
+        }
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center; gap: 3px;
+            padding: 4px 12px; color: var(--text-muted); text-decoration: none;
+            font-size: 10px; font-weight: 500; transition: var(--transition); cursor: pointer;
+            border: none; background: none; font-family: inherit;
+        }
+        .nav-item i { font-size: 18px; transition: var(--transition); }
+        .nav-item.active { color: var(--primary); }
+        .nav-item.active i { transform: translateY(-2px); }
+        .nav-item:hover { color: var(--text-primary); }
+
+        .fab {
+            position: fixed; bottom: 80px; right: 16px; width: 56px; height: 56px;
+            border-radius: 50%; background: linear-gradient(135deg, var(--secondary), var(--secondary-light));
+            color: white; border: none; display: flex; align-items: center; justify-content: center;
+            font-size: 20px; box-shadow: 0 4px 16px rgba(245, 158, 11, 0.4); cursor: pointer; z-index: 999;
+            transition: var(--transition);
+        }
+        .fab:active { transform: scale(0.9); }
+        .fab-menu {
+            position: fixed; bottom: 150px; right: 16px; display: flex; flex-direction: column;
+            gap: 12px; z-index: 998; opacity: 0; pointer-events: none; transition: var(--transition);
+        }
+        .fab-menu.open { opacity: 1; pointer-events: all; }
+        .fab-menu .fab-item {
+            display: flex; align-items: center; gap: 8px; background: var(--surface); padding: 10px 16px;
+            border-radius: 10px; box-shadow: var(--shadow-lg); border: 1px solid var(--border);
+            font-size: 12px; font-weight: 600; cursor: pointer; transition: var(--transition); white-space: nowrap;
+        }
+        .fab-menu .fab-item i { width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; font-size: 12px; }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 16px; }
+        .stat-card {
+            background: var(--surface); border-radius: var(--radius); padding: 14px;
+            border: 1px solid var(--border); transition: var(--transition); position: relative; overflow: hidden;
+        }
+        .stat-card::before { content: ''; position: absolute; top: 0; left: 0; width: 3px; height: 100%; background: var(--primary); }
+        .stat-card.income::before { background: var(--success); }
+        .stat-card.expense::before { background: var(--danger); }
+        .stat-card.debt::before { background: var(--warning); }
+        .stat-card.net::before { background: var(--info); }
+        .stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+        .stat-label { font-size: 10px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+        .stat-value { font-size: 15px; font-weight: 700; color: var(--text-primary); font-family: 'Inter', monospace; }
+        .stat-card.income .stat-value { color: var(--success); }
+        .stat-card.expense .stat-value { color: var(--danger); }
+        .stat-card.debt .stat-value { color: var(--warning); }
+
+        .balance-card {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: var(--radius-xl); padding: 24px 20px; margin: 16px; color: white;
+            position: relative; overflow: hidden; box-shadow: 0 10px 30px rgba(15, 118, 110, 0.3);
+        }
+        .balance-card::after {
+            content: ''; position: absolute; top: -50%; right: -20%; width: 200px; height: 200px;
+            background: rgba(255,255,255,0.05); border-radius: 50%;
+        }
+        .balance-card .balance-label { font-size: 11px; opacity: 0.8; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+        .balance-card .balance-value { font-size: 28px; font-weight: 700; margin-bottom: 16px; font-family: 'Inter', monospace; }
+        .balance-card .balance-meta { display: flex; gap: 16px; font-size: 11px; opacity: 0.9; }
+        .balance-card .balance-meta span { display: flex; align-items: center; gap: 4px; }
+
+        .transaction-list { padding: 0 16px; }
+        .transaction-item {
+            display: flex; align-items: center; gap: 12px; padding: 12px; background: var(--surface);
+            border-radius: var(--radius); border: 1px solid var(--border); margin-bottom: 8px;
+            transition: var(--transition); cursor: pointer;
+        }
+        .transaction-item:hover { background: var(--border-light); transform: translateX(2px); }
+        .transaction-icon {
+            width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center;
+            justify-content: center; font-size: 14px; color: white; flex-shrink: 0;
+        }
+        .transaction-icon.income { background: linear-gradient(135deg, var(--success), #059669); }
+        .transaction-icon.expense { background: linear-gradient(135deg, var(--danger), #DC2626); }
+        .transaction-icon.debt { background: linear-gradient(135deg, var(--warning), #D97706); }
+        .transaction-icon.transfer { background: linear-gradient(135deg, var(--info), #2563EB); }
+        .transaction-details { flex: 1; min-width: 0; }
+        .transaction-title { font-weight: 600; font-size: 12px; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .transaction-meta { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+        .transaction-amount { font-weight: 700; font-size: 13px; text-align: right; font-family: 'Inter', monospace; }
+        .transaction-amount.income { color: var(--success); }
+        .transaction-amount.expense { color: var(--danger); }
+
+        .section-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 16px 8px; }
+        .section-title { font-size: 13.5px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+        .section-title i { color: var(--primary); }
+        .section-action { font-size: 11px; color: var(--primary); font-weight: 600; cursor: pointer; background: none; border: none; font-family: inherit; }
+
+        .tabs { display: flex; gap: 4px; padding: 0 16px; margin-bottom: 12px; overflow-x: auto; scrollbar-width: none; }
+        .tabs::-webkit-scrollbar { display: none; }
+        .tab {
+            padding: 8px 16px; border-radius: 20px; border: 1.5px solid var(--border); background: var(--surface);
+            color: var(--text-secondary); font-size: 11px; font-weight: 600; cursor: pointer;
+            white-space: nowrap; transition: var(--transition); font-family: inherit;
+        }
+        .tab.active { background: var(--primary); color: white; border-color: var(--primary); }
+        .tab:hover:not(.active) { border-color: var(--primary); color: var(--primary); }
+
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(4px);
+            z-index: 2000; display: flex; align-items: flex-end; justify-content: center;
+            opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+        }
+        .modal-overlay.open { opacity: 1; pointer-events: all; }
+        .modal {
+            background: var(--surface); border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+            width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto;
+            transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .modal-overlay.open .modal { transform: translateY(0); }
+        .modal-header {
+            display: flex; align-items: center; justify-content: space-between; padding: 16px 20px;
+            border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--surface); z-index: 10;
+        }
+        .modal-header h2 { font-size: 14px; }
+        .modal-body { padding: 20px; }
+        .modal-footer { padding: 16px 20px; border-top: 1px solid var(--border); display: flex; gap: 8px; }
+        .modal-footer .btn { flex: 1; }
+
+        .toast-container {
+            position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 3000;
+            display: flex; flex-direction: column; gap: 8px; width: 90%; max-width: 400px;
+        }
+        .toast {
+            background: var(--surface); border-radius: var(--radius); padding: 12px 16px;
+            box-shadow: var(--shadow-lg); border: 1px solid var(--border); display: flex;
+            align-items: center; gap: 10px; font-size: 12px; font-weight: 500;
+            animation: slideDown 0.3s ease-out; transition: opacity 0.3s, transform 0.3s;
+        }
+        .toast.success { border-left: 3px solid var(--success); }
+        .toast.error { border-left: 3px solid var(--danger); }
+        .toast.warning { border-left: 3px solid var(--warning); }
+        .toast.info { border-left: 3px solid var(--info); }
+        .toast-icon { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; flex-shrink: 0; }
+        .toast.success .toast-icon { background: var(--success-light); color: var(--success); }
+        .toast.error .toast-icon { background: var(--danger-light); color: var(--danger); }
+        .toast.warning .toast-icon { background: var(--warning-light); color: var(--warning); }
+        .toast.info .toast-icon { background: var(--info-light); color: var(--info); }
+
+        .auth-page { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 24px; background: linear-gradient(180deg, var(--bg) 0%, var(--surface) 100%); }
+        .auth-logo { text-align: center; margin-bottom: 32px; }
+        .auth-logo .logo-icon {
+            width: 64px; height: 64px; background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            border-radius: 16px; display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 16px; color: white; font-size: 28px; font-weight: 700;
+            box-shadow: 0 8px 24px rgba(15, 118, 110, 0.3);
+        }
+        .auth-logo h1 { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+        .auth-logo p { font-size: 12px; color: var(--text-muted); }
+        .auth-card { background: var(--surface); border-radius: var(--radius-xl); padding: 24px; box-shadow: var(--shadow-lg); border: 1px solid var(--border); }
+        .auth-footer { text-align: center; margin-top: 20px; font-size: 11px; color: var(--text-muted); }
+        .auth-footer a { color: var(--primary); font-weight: 600; text-decoration: none; cursor: pointer; }
+        .auth-divider { display: flex; align-items: center; gap: 12px; margin: 20px 0; color: var(--text-muted); font-size: 11px; }
+        .auth-divider::before, .auth-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+        .biometric-btn {
+            display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
+            padding: 12px; border: 1.5px dashed var(--border); border-radius: 10px; background: transparent;
+            color: var(--text-secondary); font-size: 12px; font-weight: 600; cursor: pointer;
+            transition: var(--transition); font-family: inherit;
+        }
+        .biometric-btn:hover { border-color: var(--primary); color: var(--primary); }
+        .biometric-btn i { font-size: 18px; }
+
+        .pin-display { display: flex; justify-content: center; gap: 12px; margin: 24px 0; }
+        .pin-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--border); transition: var(--transition); }
+        .pin-dot.filled { background: var(--primary); border-color: var(--primary); }
+        .pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 280px; margin: 0 auto; }
+        .pin-key { aspect-ratio: 1; border-radius: 50%; border: none; background: var(--border-light); color: var(--text-primary); font-size: 20px; font-weight: 600; cursor: pointer; transition: var(--transition); font-family: inherit; display: flex; align-items: center; justify-content: center; }
+        .pin-key:active { background: var(--primary); color: white; transform: scale(0.95); }
+        .pin-key.action { background: transparent; font-size: 16px; }
+
+        .chart-container { position: relative; height: 200px; margin: 16px 0; }
+        .chart-container.large { height: 250px; }
+
+        .progress-bar { height: 6px; background: var(--border-light); border-radius: 3px; overflow: hidden; margin-top: 8px; }
+        .progress-fill { height: 100%; border-radius: 3px; transition: width 0.6s ease; }
+        .progress-fill.success { background: linear-gradient(90deg, var(--success), #34D399); }
+        .progress-fill.warning { background: linear-gradient(90deg, var(--warning), #FBBF24); }
+        .progress-fill.danger { background: linear-gradient(90deg, var(--danger), #F87171); }
+
+        .budget-item { background: var(--surface); border-radius: var(--radius); padding: 14px; border: 1px solid var(--border); margin-bottom: 10px; }
+        .budget-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .budget-name { font-weight: 600; font-size: 12px; }
+        .budget-amounts { display: flex; justify-content: space-between; font-size: 10px; color: var(--text-muted); margin-bottom: 6px; }
+
+        .debt-card { background: var(--surface); border-radius: var(--radius); padding: 14px; border: 1px solid var(--border); margin-bottom: 10px; border-left: 3px solid var(--warning); transition: var(--transition); }
+        .debt-card:hover { box-shadow: var(--shadow-md); transform: translateX(2px); }
+        .debt-card.paid { border-left-color: var(--success); opacity: 0.7; }
+        .debt-card.partial { border-left-color: var(--secondary); }
+        .debt-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+        .debt-person { font-weight: 600; font-size: 12px; }
+        .debt-phone { font-size: 10px; color: var(--text-muted); }
+        .debt-status { padding: 3px 8px; border-radius: 6px; font-size: 10px; font-weight: 600; }
+        .debt-status.outstanding { background: var(--warning-light); color: var(--warning); }
+        .debt-status.partial { background: var(--secondary-light); color: var(--secondary); }
+        .debt-status.paid { background: var(--success-light); color: var(--success); }
+        .debt-details { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border-light); }
+        .debt-detail { font-size: 10px; }
+        .debt-detail-label { color: var(--text-muted); margin-bottom: 2px; }
+        .debt-detail-value { font-weight: 600; color: var(--text-primary); }
+
+        .account-card { background: var(--surface); border-radius: var(--radius); padding: 14px; border: 1px solid var(--border); margin-bottom: 10px; display: flex; align-items: center; gap: 12px; transition: var(--transition); cursor: pointer; }
+        .account-card:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
+        .account-icon { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 16px; color: white; flex-shrink: 0; }
+        .account-info { flex: 1; min-width: 0; }
+        .account-name { font-weight: 600; font-size: 12px; margin-bottom: 2px; }
+        .account-type { font-size: 10px; color: var(--text-muted); }
+        .account-balance { font-weight: 700; font-size: 13px; text-align: right; font-family: 'Inter', monospace; }
+
+        .empty-state { text-align: center; padding: 40px 20px; color: var(--text-muted); }
+        .empty-state i { font-size: 40px; margin-bottom: 12px; opacity: 0.5; }
+        .empty-state h3 { font-size: 13.5px; color: var(--text-secondary); margin-bottom: 4px; }
+        .empty-state p { font-size: 11px; }
+
+        .search-bar { display: flex; align-items: center; gap: 10px; padding: 10px 16px; background: var(--surface); border-bottom: 1px solid var(--border); }
+        .search-input-wrapper { flex: 1; position: relative; }
+        .search-input-wrapper i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 12px; }
+        .search-input-wrapper .form-input { padding-left: 34px; }
+
+        .filter-chip {
+            display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px;
+            background: var(--border-light); border-radius: 6px; font-size: 10px; font-weight: 600;
+            color: var(--text-secondary); border: 1px solid var(--border); cursor: pointer;
+            transition: var(--transition); font-family: inherit;
+        }
+        .filter-chip.active { background: var(--primary); color: white; border-color: var(--primary); }
+        .filter-chip:hover:not(.active) { border-color: var(--primary); color: var(--primary); }
+        .filter-bar { display: flex; gap: 6px; padding: 8px 16px; overflow-x: auto; scrollbar-width: none; }
+        .filter-bar::-webkit-scrollbar { display: none; }
+
+        .settings-item { display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: var(--surface); border-bottom: 1px solid var(--border-light); cursor: pointer; transition: var(--transition); }
+        .settings-item:hover { background: var(--border-light); }
+        .settings-icon { width: 36px; height: 36px; border-radius: 10px; background: var(--border-light); display: flex; align-items: center; justify-content: center; color: var(--primary); font-size: 14px; flex-shrink: 0; }
+        .settings-info { flex: 1; }
+        .settings-label { font-weight: 600; font-size: 12px; }
+        .settings-desc { font-size: 10px; color: var(--text-muted); margin-top: 1px; }
+        .settings-arrow { color: var(--text-muted); font-size: 12px; }
+
+        .toggle { position: relative; width: 44px; height: 24px; background: var(--border); border-radius: 12px; cursor: pointer; transition: var(--transition); flex-shrink: 0; }
+        .toggle.active { background: var(--primary); }
+        .toggle::after { content: ''; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; background: white; border-radius: 50%; transition: var(--transition); box-shadow: var(--shadow-sm); }
+        .toggle.active::after { left: 22px; }
+
+        .report-card { background: var(--surface); border-radius: var(--radius); padding: 16px; border: 1px solid var(--border); margin-bottom: 12px; }
+        .report-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+        .report-stat { text-align: center; padding: 10px; background: var(--border-light); border-radius: 10px; }
+        .report-stat-value { font-size: 14px; font-weight: 700; font-family: 'Inter', monospace; }
+        .report-stat-label { font-size: 9px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
+
+        .quick-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding: 0 16px; margin-bottom: 16px; }
+        .quick-action {
+            display: flex; flex-direction: column; align-items: center; gap: 6px;
+            padding: 12px 8px; background: var(--surface); border-radius: var(--radius);
+            border: 1px solid var(--border); cursor: pointer; transition: var(--transition);
+            border: none; font-family: inherit; color: inherit;
+        }
+        .quick-action:hover { background: var(--primary); color: white; transform: translateY(-2px); box-shadow: var(--shadow-md); }
+        .quick-action:hover i { color: white; }
+        .quick-action i { font-size: 18px; color: var(--primary); transition: var(--transition); }
+        .quick-action span { font-size: 10px; font-weight: 600; }
+
+        .loading-overlay {
+            position: fixed; inset: 0; background: var(--bg); display: flex; flex-direction: column;
+            align-items: center; justify-content: center; z-index: 5000; transition: opacity 0.3s;
+        }
+        .loading-overlay.hidden { opacity: 0; pointer-events: none; }
+        .loading-spinner { width: 40px; height: 40px; border: 3px solid var(--border); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; }
+        .loading-text { margin-top: 12px; font-size: 12px; color: var(--text-muted); font-weight: 500; }
+
+        .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: 600; }
+        .badge-danger { background: var(--danger-light); color: var(--danger); }
+        .badge-warning { background: var(--warning-light); color: var(--warning); }
+        .badge-success { background: var(--success-light); color: var(--success); }
+        .badge-info { background: var(--info-light); color: var(--info); }
+
+        .sync-status {
+            display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px;
+            border-radius: 6px; font-size: 10px; font-weight: 600;
+        }
+        .sync-status.syncing { background: var(--info-light); color: var(--info); }
+        .sync-status.synced { background: var(--success-light); color: var(--success); }
+        .sync-status.offline { background: var(--warning-light); color: var(--warning); }
+        .sync-status.error { background: var(--danger-light); color: var(--danger); }
+
+        /* ── Custom Picker Bottom Sheet ── */
+        .picker-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.45); backdrop-filter: blur(3px);
+            z-index: 4000; opacity: 0; pointer-events: none; transition: opacity .25s ease;
+        }
+        .picker-overlay.open { opacity: 1; pointer-events: all; }
+        .picker-sheet {
+            position: absolute; bottom: 0; left: 50%; transform: translate(-50%, 100%);
+            width: 100%; max-width: 480px; background: var(--surface);
+            border-radius: 20px 20px 0 0; overflow: hidden;
+            transition: transform .3s cubic-bezier(.4,0,.2,1);
+            max-height: 75vh; display: flex; flex-direction: column;
+        }
+        .picker-overlay.open .picker-sheet { transform: translate(-50%, 0); }
+        .picker-handle { width: 36px; height: 4px; background: var(--border); border-radius: 2px; margin: 10px auto 0; flex-shrink: 0; }
+        .picker-header { padding: 12px 16px 10px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+        .picker-title { font-size: 13px; font-weight: 700; color: var(--text-primary); }
+        .picker-subtitle { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+        .picker-search-wrap { padding: 10px 16px 6px; flex-shrink: 0; display: none; }
+        .picker-search-wrap.visible { display: block; }
+        .picker-search-container { position: relative; }
+        .picker-search {
+            width: 100%; padding: 9px 12px 9px 34px; border: 1.5px solid var(--border);
+            border-radius: 10px; background: var(--border-light); font-size: 12px;
+            font-family: inherit; color: var(--text-primary); outline: none;
+        }
+        .picker-search:focus { border-color: var(--primary); background: var(--surface); }
+        .picker-search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 11px; pointer-events: none; }
+        .picker-list { overflow-y: auto; flex: 1; padding: 6px 0 calc(env(safe-area-inset-bottom) + 8px); }
+        .picker-item {
+            display: flex; align-items: center; gap: 12px; padding: 12px 16px;
+            cursor: pointer; transition: background .15s; border-bottom: 1px solid var(--border-light);
+        }
+        .picker-item:last-child { border-bottom: none; }
+        .picker-item:active { background: var(--border-light); }
+        .picker-item.selected { background: rgba(15,118,110,.07); }
+        .picker-item-icon { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 15px; color: white; flex-shrink: 0; }
+        .picker-item-body { flex: 1; min-width: 0; }
+        .picker-item-label { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+        .picker-item-sub { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+        .picker-item-value { font-size: 13px; font-weight: 700; font-family: 'Inter', monospace; text-align: right; }
+        .picker-item-check { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: var(--transition); font-size: 10px; color: transparent; }
+        .picker-item.selected .picker-item-check { background: var(--primary); border-color: var(--primary); color: white; }
+        .picker-trigger {
+            width: 100%; padding: 11px 14px; border: 1.5px solid var(--border); border-radius: 10px;
+            background: var(--surface); color: var(--text-primary); font-family: inherit; font-size: 12px;
+            display: flex; align-items: center; gap: 10px; cursor: pointer; transition: var(--transition); text-align: left;
+        }
+        .picker-trigger.filled { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(15,118,110,.08); }
+        .picker-trigger .trigger-icon { width: 32px; height: 32px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 13px; color: white; flex-shrink: 0; }
+        .picker-trigger .trigger-body { flex: 1; min-width: 0; }
+        .picker-trigger .trigger-label { font-size: 12px; font-weight: 600; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .picker-trigger .trigger-sub { font-size: 10px; color: var(--text-muted); margin-top: 1px; }
+        .picker-trigger .trigger-placeholder { font-size: 12px; color: var(--text-muted); }
+        .picker-trigger .trigger-chevron { color: var(--text-muted); font-size: 11px; flex-shrink: 0; margin-left: auto; }
+
+        .github-config {
+            background: linear-gradient(135deg, #24292e, #1b1f23);
+            border-radius: var(--radius); padding: 16px; color: white; margin-bottom: 16px;
+        }
+        .github-config h3 { color: white; margin-bottom: 12px; font-size: 13.5px; }
+        .github-config .form-label { color: rgba(255,255,255,0.7); }
+        .github-config .form-input {
+            background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2);
+            color: white;
+        }
+        .github-config .form-input::placeholder { color: rgba(255,255,255,0.4); }
+        .github-config .form-input:focus { border-color: #58a6ff; box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.2); }
+
+        input[type="date"] { appearance: none; -webkit-appearance: none; }
+
+        @media (min-width: 768px) {
+            .app-container { max-width: 480px; box-shadow: 0 0 40px rgba(0,0,0,0.1); }
+            body { background: #E2E8F0; }
+        }
+        @media print {
+            .bottom-nav, .fab, .app-header { display: none; }
+            .page { padding-bottom: 0; }
+        }
+
+        .text-success { color: var(--success); }
+        .text-danger { color: var(--danger); }
+        .text-warning { color: var(--warning); }
+        .text-muted { color: var(--text-muted); }
+        .text-primary { color: var(--primary); }
+        .text-secondary { color: var(--secondary); }
+        .bg-success-light { background: var(--success-light); }
+        .bg-danger-light { background: var(--danger-light); }
+        .bg-warning-light { background: var(--warning-light); }
+        .font-mono { font-family: 'Inter', monospace; }
+        .hidden { display: none !important; }
+        .flex { display: flex; }
+        .items-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+        .gap-2 { gap: 8px; }
+        .gap-3 { gap: 12px; }
+        .mt-2 { margin-top: 8px; }
+        .mt-3 { margin-top: 12px; }
+        .mb-2 { margin-bottom: 8px; }
+        .mb-3 { margin-bottom: 12px; }
+        .p-4 { padding: 16px; }
+        .px-4 { padding-left: 16px; padding-right: 16px; }
+        .py-2 { padding-top: 8px; padding-bottom: 8px; }
+        .w-full { width: 100%; }
+        .text-center { text-align: center; }
+        .text-sm { font-size: 11px; }
+        .text-xs { font-size: 10px; }
+        .font-semibold { font-weight: 600; }
+        .font-bold { font-weight: 700; }
+        .rounded-lg { border-radius: var(--radius); }
+        .shadow-sm { box-shadow: var(--shadow-sm); }
+        .border { border: 1px solid var(--border); }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Loading Screen -->
+        <div class="loading-overlay" id="loadingScreen">
+            <div class="loading-spinner"></div>
+            <div class="loading-text">C.CasH</div>
+            <div class="loading-text" style="font-size: 10px; margin-top: 4px;">Control Every Kwacha</div>
+            <div class="loading-text" style="font-size: 10px; margin-top: 8px; color: var(--text-muted);" id="loadingSubtext">Connecting to GitHub...</div>
+        </div>
+
+        <!-- Toast Container -->
+        <div class="toast-container" id="toastContainer"></div>
+
+        <!-- Auth Pages -->
+        <div class="page active" id="pageLogin">
+            <div class="auth-page">
+                <div class="auth-logo">
+                    <div class="logo-icon">C</div>
+                    <h1>C.CasH</h1>
+                    <p>Control Every Kwacha</p>
+                </div>
+                <div class="auth-card">
+                    <h2 style="margin-bottom: 20px; text-align: center;">Welcome Back</h2>
+                    <form id="loginForm">
+                        <div class="form-group">
+                            <label class="form-label">Email Address</label>
+                            <input type="email" class="form-input" placeholder="Enter your email" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Password</label>
+                            <input type="password" class="form-input" placeholder="Enter your password" required>
+                        </div>
+                        <div class="flex items-center justify-between mb-3">
+                            <label class="flex items-center gap-2" style="cursor: pointer;">
+                                <input type="checkbox" style="accent-color: var(--primary);">
+                                <span class="text-xs text-muted">Remember me</span>
+                            </label>
+                            <button type="button" class="text-xs text-primary font-semibold" style="background: none; border: none; cursor: pointer;" onclick="showPage('pageForgot')">Forgot Password?</button>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-lg">Sign In</button>
+                    </form>
+                    <div class="auth-divider">or</div>
+                    <button class="biometric-btn" onclick="showToast('Fingerprint authentication not available on this device', 'warning')">
+                        <i class="fas fa-fingerprint"></i>
+                        Sign in with Fingerprint
+                    </button>
+                    <div class="auth-footer">
+                        Don't have an account? <a onclick="showPage('pageRegister')">Sign Up</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="page" id="pageRegister">
+            <div class="auth-page">
+                <div class="auth-logo">
+                    <div class="logo-icon">C</div>
+                    <h1>C.CasH</h1>
+                    <p>Control Every Kwacha</p>
+                </div>
+                <div class="auth-card">
+                    <h2 style="margin-bottom: 20px; text-align: center;">Create Account</h2>
+                    <form id="registerForm">
+                        <div class="form-group">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" class="form-input" placeholder="Enter your full name" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Email Address</label>
+                            <input type="email" class="form-input" placeholder="Enter your email" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Phone Number</label>
+                            <input type="tel" class="form-input" placeholder="+265..." required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Password</label>
+                            <input type="password" class="form-input" placeholder="Create a password" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Confirm Password</label>
+                            <input type="password" class="form-input" placeholder="Confirm password" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="flex items-center gap-2" style="cursor: pointer;">
+                                <input type="checkbox" required style="accent-color: var(--primary);">
+                                <span class="text-xs text-muted">I agree to the Terms of Service and Privacy Policy</span>
+                            </label>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-lg">Create Account</button>
+                    </form>
+                    <div class="auth-footer">
+                        Already have an account? <a onclick="showPage('pageLogin')">Sign In</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="page" id="pageForgot">
+            <div class="auth-page">
+                <div class="auth-logo">
+                    <div class="logo-icon">C</div>
+                    <h1>C.CasH</h1>
+                    <p>Control Every Kwacha</p>
+                </div>
+                <div class="auth-card">
+                    <h2 style="margin-bottom: 8px; text-align: center;">Reset Password</h2>
+                    <p class="text-center text-muted text-xs mb-3">Enter your email and we'll send you a reset link</p>
+                    <form id="forgotForm">
+                        <div class="form-group">
+                            <label class="form-label">Email Address</label>
+                            <input type="email" class="form-input" placeholder="Enter your email" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-lg">Send Reset Link</button>
+                    </form>
+                    <div class="auth-footer">
+                        <a onclick="showPage('pageLogin')">Back to Sign In</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="page" id="pagePIN">
+            <div class="auth-page">
+                <div class="auth-logo">
+                    <div class="logo-icon">C</div>
+                    <h1>C.CasH</h1>
+                    <p>Control Every Kwacha</p>
+                </div>
+                <div class="auth-card">
+                    <h2 class="text-center" style="margin-bottom: 8px;">Enter PIN</h2>
+                    <p class="text-center text-muted text-xs mb-3">Enter your 4-digit security PIN</p>
+                    <div class="pin-display" id="pinDisplay">
+                        <div class="pin-dot"></div>
+                        <div class="pin-dot"></div>
+                        <div class="pin-dot"></div>
+                        <div class="pin-dot"></div>
+                    </div>
+                    <div class="pin-pad" id="pinPad">
+                        <button class="pin-key" onclick="enterPin(1)">1</button>
+                        <button class="pin-key" onclick="enterPin(2)">2</button>
+                        <button class="pin-key" onclick="enterPin(3)">3</button>
+                        <button class="pin-key" onclick="enterPin(4)">4</button>
+                        <button class="pin-key" onclick="enterPin(5)">5</button>
+                        <button class="pin-key" onclick="enterPin(6)">6</button>
+                        <button class="pin-key" onclick="enterPin(7)">7</button>
+                        <button class="pin-key" onclick="enterPin(8)">8</button>
+                        <button class="pin-key" onclick="enterPin(9)">9</button>
+                        <button class="pin-key action" onclick="clearPin()"><i class="fas fa-backspace"></i></button>
+                        <button class="pin-key" onclick="enterPin(0)">0</button>
+                        <button class="pin-key action" onclick="submitPin()"><i class="fas fa-check"></i></button>
+                    </div>
+                    <div class="auth-footer mt-3">
+                        <a onclick="showPage('pageLogin')">Use Password Instead</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main App Pages -->
+        <div class="page" id="pageDashboard">
+            <div class="app-header">
+                <div class="header-content">
+                    <div class="logo">
+                        <div class="logo-icon">C</div>
+                        <div>
+                            <h1 style="font-size: 13.5px;">C.CasH</h1>
+                            <div style="font-size: 10px; color: var(--text-muted);">Control Every Kwacha</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <div class="sync-status synced" id="syncStatus">
+                            <i class="fas fa-cloud"></i> <span>Synced</span>
+                        </div>
+                        <button class="btn btn-ghost btn-icon" onclick="toggleTheme()">
+                            <i class="fas fa-moon" id="themeIcon"></i>
+                        </button>
+                        <button class="btn btn-ghost btn-icon" onclick="showPage('pageNotifications')">
+                            <i class="fas fa-bell"></i>
+                            <span class="badge badge-danger" style="position: absolute; top: 8px; right: 8px; width: 8px; height: 8px; padding: 0; border-radius: 50%;"></span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="balance-card">
+                <div class="balance-label">Total Available Cash</div>
+                <div class="balance-value" id="totalBalance">MWK 0.00</div>
+                <div class="balance-meta">
+                    <span><i class="fas fa-arrow-up text-success"></i> <span id="monthlyIncome">MWK 0</span> Income</span>
+                    <span><i class="fas fa-arrow-down text-danger"></i> <span id="monthlyExpense">MWK 0</span> Expenses</span>
+                </div>
+            </div>
+
+            <div class="quick-actions">
+                <button class="quick-action" onclick="showModal('modalAddIncome')">
+                    <i class="fas fa-arrow-down"></i>
+                    <span>Income</span>
+                </button>
+                <button class="quick-action" onclick="showModal('modalAddExpense')">
+                    <i class="fas fa-arrow-up"></i>
+                    <span>Expense</span>
+                </button>
+                <button class="quick-action" onclick="showModal('modalAddDebt')">
+                    <i class="fas fa-hand-holding-dollar"></i>
+                    <span>Debt</span>
+                </button>
+                <button class="quick-action" onclick="showModal('modalTransfer')">
+                    <i class="fas fa-exchange-alt"></i>
+                    <span>Transfer</span>
+                </button>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card income">
+                    <div class="stat-label">Total Income</div>
+                    <div class="stat-value" id="statIncome">MWK 0</div>
+                </div>
+                <div class="stat-card expense">
+                    <div class="stat-label">Total Expenses</div>
+                    <div class="stat-value" id="statExpense">MWK 0</div>
+                </div>
+                <div class="stat-card debt">
+                    <div class="stat-label">Debt Owed</div>
+                    <div class="stat-value" id="statDebtOwed">MWK 0</div>
+                </div>
+                <div class="stat-card net">
+                    <div class="stat-label">Net Balance</div>
+                    <div class="stat-value" id="statNet">MWK 0</div>
+                </div>
+            </div>
+
+            <div class="section-header">
+                <div class="section-title">
+                    <i class="fas fa-clock-rotate-left"></i>
+                    Recent Transactions
+                </div>
+                <button class="section-action" onclick="showPage('pageTransactions')">View All</button>
+            </div>
+            <div class="transaction-list" id="recentTransactions"></div>
+
+            <div class="section-header">
+                <div class="section-title">
+                    <i class="fas fa-calendar-exclamation"></i>
+                    Upcoming Due Debts
+                </div>
+                <button class="section-action" onclick="showPage('pageDebts')">View All</button>
+            </div>
+            <div class="px-4" id="upcomingDebts"></div>
+        </div>
+
+        <div class="page" id="pageAccounts">
+            <div class="app-header">
+                <div class="header-content">
+                    <h1>Accounts</h1>
+                    <button class="btn btn-primary btn-sm" onclick="showModal('modalAddAccount')">
+                        <i class="fas fa-plus"></i> Add
+                    </button>
+                </div>
+            </div>
+            <div class="search-bar">
+                <div class="search-input-wrapper">
+                    <i class="fas fa-search"></i>
+                    <input type="text" class="form-input" placeholder="Search accounts..." id="searchAccounts">
+                </div>
+            </div>
+            <div class="p-4" id="accountsList"></div>
+        </div>
+
+        <div class="page" id="pageTransactions">
+            <div class="app-header">
+                <div class="header-content">
+                    <h1>Transactions</h1>
+                    <button class="btn btn-ghost btn-icon" onclick="showModal('modalFilterTransactions')">
+                        <i class="fas fa-filter"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="tabs" id="transactionTabs">
+                <button class="tab active" data-filter="all">All</button>
+                <button class="tab" data-filter="income">Income</button>
+                <button class="tab" data-filter="expense">Expense</button>
+                <button class="tab" data-filter="transfer">Transfer</button>
+            </div>
+            <div class="transaction-list" id="allTransactions"></div>
+        </div>
+
+        <div class="page" id="pageDebts">
+            <div class="app-header">
+                <div class="header-content">
+                    <h1>Debt Manager</h1>
+                    <button class="btn btn-primary btn-sm" onclick="showModal('modalAddDebt')">
+                        <i class="fas fa-plus"></i> Add
+                    </button>
+                </div>
+            </div>
+            <div class="tabs" id="debtTabs">
+                <button class="tab active" data-tab="owe">Money I Owe</button>
+                <button class="tab" data-tab="owed">Money Owed to Me</button>
+            </div>
+            <div class="p-4" id="debtsContainer"></div>
+        </div>
+
+        <div class="page" id="pageBudget">
+            <div class="app-header">
+                <div class="header-content">
+                    <h1>Budget</h1>
+                    <button class="btn btn-primary btn-sm" onclick="showModal('modalAddBudget')">
+                        <i class="fas fa-plus"></i> Add
+                    </button>
+                </div>
+            </div>
+            <div class="p-4" id="budgetContainer"></div>
+        </div>
+
+        <div class="page" id="pageReports">
+            <div class="app-header">
+                <div class="header-content">
+                    <h1>Reports</h1>
+                    <button class="btn btn-ghost btn-icon" onclick="showModal('modalExport')">
+                        <i class="fas fa-download"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="tabs" id="reportTabs">
+                <button class="tab active" data-report="daily">Daily</button>
+                <button class="tab" data-report="weekly">Weekly</button>
+                <button class="tab" data-report="monthly">Monthly</button>
+                <button class="tab" data-report="annual">Annual</button>
+            </div>
+            <div class="p-4" id="reportsContainer"></div>
+        </div>
+
+        <div class="page" id="pageSettings">
+            <div class="app-header">
+                <div class="header-content">
+                    <h1>Settings</h1>
+                </div>
+            </div>
+            <div class="p-4">
+                <!-- GitHub Database Config -->
+                <div class="github-config">
+                    <h3><i class="fab fa-github"></i> GitHub Database</h3>
+                    <p style="font-size: 11px; opacity: 0.8; margin-bottom: 12px;">Store your data securely in a GitHub Gist. Your data is encrypted and synced to the cloud.</p>
+                    <div class="form-group">
+                        <label class="form-label">GitHub Personal Access Token</label>
+                        <input type="password" class="form-input" id="githubToken" placeholder="ghp_xxxxxxxxxxxx">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Gist ID (Optional - leave empty to create new)</label>
+                        <input type="text" class="form-input" id="githubGistId" placeholder="Existing Gist ID">
+                    </div>
+                    <div class="flex gap-2">
+                        <button class="btn btn-primary w-full" onclick="connectGitHub()" id="btnConnectGithub">
+                            <i class="fas fa-plug"></i> Connect
+                        </button>
+                        <button class="btn btn-success w-full" onclick="forceSync()" id="btnSyncGithub" disabled>
+                            <i class="fas fa-rotate"></i> Sync Now
+                        </button>
+                    </div>
+                    <div class="mt-2 text-xs" style="opacity: 0.7;" id="githubStatus">Not connected</div>
+                </div>
+
+                <div class="card mb-3">
+                    <div class="card-header">
+                        <div class="card-title"><i class="fas fa-user"></i> Profile</div>
+                    </div>
+                    <div class="flex items-center gap-3 mb-3">
+                        <div style="width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--primary-light)); display: flex; align-items: center; justify-content: center; color: white; font-size: 20px; font-weight: 700;">U</div>
+                        <div>
+                            <div class="font-bold">User Name</div>
+                            <div class="text-xs text-muted">user@email.com</div>
+                        </div>
+                    </div>
+                    <button class="btn btn-outline btn-sm w-full" onclick="showToast('Profile edit coming soon', 'info')">Edit Profile</button>
+                </div>
+
+                <div class="card mb-3">
+                    <div class="card-header">
+                        <div class="card-title"><i class="fas fa-sliders"></i> Preferences</div>
+                    </div>
+                    <div class="settings-item">
+                        <div class="settings-icon"><i class="fas fa-moon"></i></div>
+                        <div class="settings-info">
+                            <div class="settings-label">Dark Mode</div>
+                            <div class="settings-desc">Switch between light and dark theme</div>
+                        </div>
+                        <div class="toggle" id="darkModeToggle" onclick="toggleTheme()"></div>
+                    </div>
+                    <div class="settings-item">
+                        <div class="settings-icon"><i class="fas fa-bell"></i></div>
+                        <div class="settings-info">
+                            <div class="settings-label">Notifications</div>
+                            <div class="settings-desc">Manage reminder and alert settings</div>
+                        </div>
+                        <div class="toggle active" onclick="this.classList.toggle('active'); showToast('Notification settings updated', 'success')"></div>
+                    </div>
+                    <div class="settings-item">
+                        <div class="settings-icon"><i class="fas fa-coins"></i></div>
+                        <div class="settings-info">
+                            <div class="settings-label">Currency</div>
+                            <div class="settings-desc">Malawi Kwacha (MWK)</div>
+                        </div>
+                        <i class="fas fa-chevron-right settings-arrow"></i>
+                    </div>
+                    <div class="settings-item">
+                        <div class="settings-icon"><i class="fas fa-lock"></i></div>
+                        <div class="settings-info">
+                            <div class="settings-label">PIN Lock</div>
+                            <div class="settings-desc">Require PIN to open app</div>
+                        </div>
+                        <div class="toggle" onclick="this.classList.toggle('active'); showToast('PIN lock updated', 'success')"></div>
+                    </div>
+                    <div class="settings-item">
+                        <div class="settings-icon"><i class="fas fa-fingerprint"></i></div>
+                        <div class="settings-info">
+                            <div class="settings-label">Fingerprint</div>
+                            <div class="settings-desc">Use biometric authentication</div>
+                        </div>
+                        <div class="toggle" onclick="this.classList.toggle('active'); showToast('Fingerprint settings updated', 'success')"></div>
+                    </div>
+                </div>
+
+                <div class="card mb-3">
+                    <div class="card-header">
+                        <div class="card-title"><i class="fas fa-database"></i> Data Management</div>
+                    </div>
+                    <div class="settings-item" onclick="backupToLocal()">
+                        <div class="settings-icon"><i class="fas fa-download"></i></div>
+                        <div class="settings-info">
+                            <div class="settings-label">Local Backup</div>
+                            <div class="settings-desc">Save JSON backup to device</div>
+                        </div>
+                        <i class="fas fa-chevron-right settings-arrow"></i>
+                    </div>
+                    <div class="settings-item" onclick="document.getElementById('localRestoreInput').click()">
+                        <div class="settings-icon"><i class="fas fa-upload"></i></div>
+                        <div class="settings-info">
+                            <div class="settings-label">Local Restore</div>
+                            <div class="settings-desc">Restore from JSON backup file</div>
+                        </div>
+                        <i class="fas fa-chevron-right settings-arrow"></i>
+                    </div>
+                    <input type="file" id="localRestoreInput" class="hidden" accept=".json" onchange="restoreFromLocal(this)">
+                    <div class="settings-item" onclick="showModal('modalExport')">
+                        <div class="settings-icon"><i class="fas fa-file-export"></i></div>
+                        <div class="settings-info">
+                            <div class="settings-label">Export Data</div>
+                            <div class="settings-desc">Export as PDF, Excel, or CSV</div>
+                        </div>
+                        <i class="fas fa-chevron-right settings-arrow"></i>
+                    </div>
+                    <div class="settings-item" onclick="showConfirm('Clear All Data', 'This will permanently delete all your data. This cannot be undone. Are you sure?', 'Yes, Delete All', 'btn-danger', clearAllData)">
+                        <div class="settings-icon" style="background: var(--danger-light); color: var(--danger);"><i class="fas fa-trash"></i></div>
+                        <div class="settings-info">
+                            <div class="settings-label" style="color: var(--danger);">Clear All Data</div>
+                            <div class="settings-desc">Delete all data permanently</div>
+                        </div>
+                        <i class="fas fa-chevron-right settings-arrow" style="color: var(--danger);"></i>
+                    </div>
+                </div>
+
+                <div class="card mb-3">
+                    <div class="card-header">
+                        <div class="card-title"><i class="fas fa-circle-info"></i> About</div>
+                    </div>
+                    <div class="settings-item">
+                        <div class="settings-icon"><i class="fas fa-code"></i></div>
+                        <div class="settings-info">
+                            <div class="settings-label">Version</div>
+                            <div class="settings-desc">v2.0.0 (GitHub Database)</div>
+                        </div>
+                    </div>
+                    <div class="settings-item">
+                        <div class="settings-icon"><i class="fas fa-server"></i></div>
+                        <div class="settings-info">
+                            <div class="settings-label">Backend</div>
+                            <div class="settings-desc">GitHub Gists API</div>
+                        </div>
+                    </div>
+                    <div class="settings-item">
+                        <div class="settings-icon"><i class="fas fa-shield"></i></div>
+                        <div class="settings-info">
+                            <div class="settings-label">Privacy Policy</div>
+                        </div>
+                        <i class="fas fa-chevron-right settings-arrow"></i>
+                    </div>
+                    <div class="settings-item">
+                        <div class="settings-icon"><i class="fas fa-file-contract"></i></div>
+                        <div class="settings-info">
+                            <div class="settings-label">Terms of Service</div>
+                        </div>
+                        <i class="fas fa-chevron-right settings-arrow"></i>
+                    </div>
+                </div>
+
+                <button class="btn btn-danger btn-lg" onclick="logout()" style="margin-bottom: 20px;">
+                    <i class="fas fa-sign-out-alt"></i> Log Out
+                </button>
+            </div>
+        </div>
+
+        <div class="page" id="pageNotifications">
+            <div class="app-header">
+                <div class="header-content">
+                    <button class="btn btn-ghost btn-icon" onclick="showPage('pageDashboard')">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <h1>Notifications</h1>
+                    <button class="btn btn-ghost btn-sm" onclick="markAllRead()">Mark All Read</button>
+                </div>
+            </div>
+            <div class="p-4" id="notificationsList"></div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav" id="bottomNav">
+            <button class="nav-item active" data-page="pageDashboard" onclick="showPage('pageDashboard')">
+                <i class="fas fa-house"></i>
+                <span>Home</span>
+            </button>
+            <button class="nav-item" data-page="pageAccounts" onclick="showPage('pageAccounts')">
+                <i class="fas fa-wallet"></i>
+                <span>Accounts</span>
+            </button>
+            <button class="nav-item" data-page="pageTransactions" onclick="showPage('pageTransactions')">
+                <i class="fas fa-list"></i>
+                <span>History</span>
+            </button>
+            <button class="nav-item" data-page="pageDebts" onclick="showPage('pageDebts')">
+                <i class="fas fa-hand-holding-dollar"></i>
+                <span>Debts</span>
+            </button>
+            <button class="nav-item" data-page="pageSettings" onclick="showPage('pageSettings')">
+                <i class="fas fa-gear"></i>
+                <span>Settings</span>
+            </button>
+        </nav>
+
+        <!-- FAB Menu -->
+        <button class="fab" id="fabButton" onclick="toggleFabMenu()">
+            <i class="fas fa-plus" id="fabIcon"></i>
+        </button>
+        <div class="fab-menu" id="fabMenu">
+            <button class="fab-item" onclick="showModal('modalAddIncome'); toggleFabMenu();">
+                <i class="fas fa-arrow-down" style="background: var(--success);"></i>
+                Add Income
+            </button>
+            <button class="fab-item" onclick="showModal('modalAddExpense'); toggleFabMenu();">
+                <i class="fas fa-arrow-up" style="background: var(--danger);"></i>
+                Add Expense
+            </button>
+            <button class="fab-item" onclick="showModal('modalAddDebt'); toggleFabMenu();">
+                <i class="fas fa-hand-holding-dollar" style="background: var(--warning);"></i>
+                Add Debt
+            </button>
+            <button class="fab-item" onclick="showModal('modalTransfer'); toggleFabMenu();">
+                <i class="fas fa-exchange-alt" style="background: var(--info);"></i>
+                Transfer
+            </button>
+        </div>
+
+        <!-- Modals -->
+        <div class="modal-overlay" id="modalAddIncome">
+            <div class="modal">
+                <div class="modal-header">
+                    <h2><i class="fas fa-arrow-down text-success"></i> Add Income</h2>
+                    <button class="btn btn-ghost btn-icon" onclick="closeModal('modalAddIncome')"><i class="fas fa-xmark"></i></button>
+                </div>
+                <div class="modal-body">
+                    <form id="incomeForm">
+                        <div class="form-group">
+                            <label class="form-label">Date</label>
+                            <input type="date" class="form-input" id="incomeDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Amount (MWK)</label>
+                            <div class="input-group">
+                                <input type="number" class="form-input" id="incomeAmount" placeholder="0.00" min="0" step="0.01" required>
+                                <span class="input-addon">MWK</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Source</label>
+                            <input type="text" class="form-input" id="incomeSource" placeholder="e.g. Salary, Business, Gift" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Account Received Into</label>
+                            <input type="hidden" id="incomeAccount">
+                            <button type="button" class="picker-trigger" id="incomeAccountTrigger" onclick="openAccountPicker('incomeAccount','incomeAccountTrigger','Account Received Into',null)">
+                                <span class="trigger-placeholder">Select account</span>
+                                <i class="fas fa-chevron-down trigger-chevron"></i>
+                            </button>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Notes</label>
+                            <textarea class="form-textarea" id="incomeNotes" placeholder="Optional notes..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Attachment</label>
+                            <input type="file" class="form-input" id="incomeAttachment" accept="image/*,.pdf">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline" onclick="closeModal('modalAddIncome')">Cancel</button>
+                    <button class="btn btn-success" onclick="submitIncome()">Save Income</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-overlay" id="modalAddExpense">
+            <div class="modal">
+                <div class="modal-header">
+                    <h2><i class="fas fa-arrow-up text-danger"></i> Add Expense</h2>
+                    <button class="btn btn-ghost btn-icon" onclick="closeModal('modalAddExpense')"><i class="fas fa-xmark"></i></button>
+                </div>
+                <div class="modal-body">
+                    <form id="expenseForm">
+                        <div class="form-group">
+                            <label class="form-label">Date</label>
+                            <input type="date" class="form-input" id="expenseDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Amount (MWK)</label>
+                            <div class="input-group">
+                                <input type="number" class="form-input" id="expenseAmount" placeholder="0.00" min="0" step="0.01" required>
+                                <span class="input-addon">MWK</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Category</label>
+                            <input type="hidden" id="expenseCategory">
+                            <button type="button" class="picker-trigger" id="expenseCategoryTrigger" onclick="openCategoryPicker('expenseCategory','expenseCategoryTrigger')">
+                                <span class="trigger-placeholder">Select category</span>
+                                <i class="fas fa-chevron-down trigger-chevron"></i>
+                            </button>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Account Used</label>
+                            <input type="hidden" id="expenseAccount">
+                            <button type="button" class="picker-trigger" id="expenseAccountTrigger" onclick="openAccountPicker('expenseAccount','expenseAccountTrigger','Account Used',null)">
+                                <span class="trigger-placeholder">Select account</span>
+                                <i class="fas fa-chevron-down trigger-chevron"></i>
+                            </button>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Description</label>
+                            <input type="text" class="form-input" id="expenseDescription" placeholder="What was this for?" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Receipt Upload</label>
+                            <input type="file" class="form-input" id="expenseReceipt" accept="image/*,.pdf">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline" onclick="closeModal('modalAddExpense')">Cancel</button>
+                    <button class="btn btn-danger" onclick="submitExpense()">Save Expense</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-overlay" id="modalAddAccount">
+            <div class="modal">
+                <div class="modal-header">
+                    <h2><i class="fas fa-wallet text-primary"></i> Add Account</h2>
+                    <button class="btn btn-ghost btn-icon" onclick="closeModal('modalAddAccount')"><i class="fas fa-xmark"></i></button>
+                </div>
+                <div class="modal-body">
+                    <form id="accountForm">
+                        <div class="form-group">
+                            <label class="form-label">Account Name</label>
+                            <input type="text" class="form-input" id="accountName" placeholder="e.g. My Salary Account" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Account Type</label>
+                            <input type="hidden" id="accountType">
+                            <button type="button" class="picker-trigger" id="accountTypeTrigger" onclick="openAccountTypePicker()">
+                                <span class="trigger-placeholder">Select type</span>
+                                <i class="fas fa-chevron-down trigger-chevron"></i>
+                            </button>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Opening Balance (MWK)</label>
+                            <div class="input-group">
+                                <input type="number" class="form-input" id="accountBalance" placeholder="0.00" min="0" step="0.01" required>
+                                <span class="input-addon">MWK</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Notes</label>
+                            <textarea class="form-textarea" id="accountNotes" placeholder="Optional notes..."></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline" onclick="closeModal('modalAddAccount')">Cancel</button>
+                    <button class="btn btn-primary" onclick="submitAccount()">Create Account</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Datalist for person name autocomplete -->
+        <datalist id="debtPersonNames"></datalist>
+
+        <div class="modal-overlay" id="modalAddDebt">
+            <div class="modal">
+                <div class="modal-header">
+                    <h2><i class="fas fa-hand-holding-dollar text-warning"></i> Add Debt</h2>
+                    <button class="btn btn-ghost btn-icon" onclick="closeModal('modalAddDebt')"><i class="fas fa-xmark"></i></button>
+                </div>
+                <div class="modal-body">
+                    <div class="tabs" style="margin-bottom: 16px;">
+                        <button class="tab active" id="debtTypeOwe" onclick="switchDebtType('owe')">Money I Owe</button>
+                        <button class="tab" id="debtTypeOwed" onclick="switchDebtType('owed')">Money Owed to Me</button>
+                    </div>
+                    <form id="debtForm">
+                        <input type="hidden" id="debtType" value="owe">
+                        <!-- Existing person quick-select -->
+                        <div class="form-group" id="existingPersonGroup">
+                            <label class="form-label">Add to Existing Person?</label>
+                            <select class="form-select" id="existingPersonSelect" onchange="onExistingPersonSelect(this)">
+                                <option value="">— New person —</option>
+                            </select>
+                            <div style="font-size: 10px; color: var(--text-muted); margin-top: 4px;"><i class="fas fa-info-circle"></i> Select to add another debt for someone already in your list, or leave blank to create new.</div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" id="debtPersonLabel">Creditor Name</label>
+                            <input type="text" class="form-input" id="debtPerson" list="debtPersonNames" autocomplete="off" placeholder="Start typing a name..." required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Phone Number</label>
+                            <input type="tel" class="form-input" id="debtPhone" placeholder="+265...">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" id="debtAmountLabel">Amount Borrowed (MWK)</label>
+                            <div class="input-group">
+                                <input type="number" class="form-input" id="debtAmount" placeholder="0.00" min="0" step="0.01" required>
+                                <span class="input-addon">MWK</span>
+                            </div>
+                        </div>
+                        <div class="form-group" id="transactionFeeGroup">
+                            <label class="form-label">Transaction Fee</label>
+                            <div class="flex gap-2 mb-2">
+                                <button type="button" class="filter-chip active" id="feeTypeFixed" onclick="setFeeType('fixed')">Fixed Fee</button>
+                                <button type="button" class="filter-chip" id="feeTypePercent" onclick="setFeeType('percent')">Percentage</button>
+                            </div>
+                            <div class="input-group">
+                                <input type="number" class="form-input" id="transactionFee" placeholder="0.00" min="0" step="0.01">
+                                <span class="input-addon" id="feeAddon">MWK</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Date Borrowed</label>
+                            <input type="date" class="form-input" id="debtDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Due Date</label>
+                            <input type="date" class="form-input" id="debtDueDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Notes</label>
+                            <textarea class="form-textarea" id="debtNotes" placeholder="Optional notes..."></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline" onclick="closeModal('modalAddDebt')">Cancel</button>
+                    <button class="btn btn-warning" onclick="submitDebt()">Save Debt</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-overlay" id="modalAddBudget">
+            <div class="modal">
+                <div class="modal-header">
+                    <h2><i class="fas fa-chart-pie text-primary"></i> Add Budget</h2>
+                    <button class="btn btn-ghost btn-icon" onclick="closeModal('modalAddBudget')"><i class="fas fa-xmark"></i></button>
+                </div>
+                <div class="modal-body">
+                    <form id="budgetForm">
+                        <div class="form-group">
+                            <label class="form-label">Month</label>
+                            <input type="month" class="form-input" id="budgetMonth" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Category</label>
+                            <select class="form-select" id="budgetCategory" required>
+                                <option value="">Select Category</option>
+                                <option value="Food">Food</option>
+                                <option value="Fuel">Fuel</option>
+                                <option value="Rent">Rent</option>
+                                <option value="Utilities">Utilities</option>
+                                <option value="School Fees">School Fees</option>
+                                <option value="Medical">Medical</option>
+                                <option value="Transport">Transport</option>
+                                <option value="Entertainment">Entertainment</option>
+                                <option value="Business">Business</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Budget Amount (MWK)</label>
+                            <div class="input-group">
+                                <input type="number" class="form-input" id="budgetAmount" placeholder="0.00" min="0" step="0.01" required>
+                                <span class="input-addon">MWK</span>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline" onclick="closeModal('modalAddBudget')">Cancel</button>
+                    <button class="btn btn-primary" onclick="submitBudget()">Set Budget</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-overlay" id="modalTransfer">
+            <div class="modal">
+                <div class="modal-header">
+                    <h2><i class="fas fa-exchange-alt text-info"></i> Transfer Funds</h2>
+                    <button class="btn btn-ghost btn-icon" onclick="closeModal('modalTransfer')"><i class="fas fa-xmark"></i></button>
+                </div>
+                <div class="modal-body">
+                    <form id="transferForm">
+                        <div class="form-group">
+                            <label class="form-label">From Account</label>
+                            <input type="hidden" id="transferFrom">
+                            <button type="button" class="picker-trigger" id="transferFromTrigger" onclick="openAccountPicker('transferFrom','transferFromTrigger','From Account',null)">
+                                <span class="trigger-placeholder">Select account</span>
+                                <i class="fas fa-chevron-down trigger-chevron"></i>
+                            </button>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">To Account</label>
+                            <input type="hidden" id="transferTo">
+                            <button type="button" class="picker-trigger" id="transferToTrigger" onclick="openAccountPicker('transferTo','transferToTrigger','To Account',null)">
+                                <span class="trigger-placeholder">Select account</span>
+                                <i class="fas fa-chevron-down trigger-chevron"></i>
+                            </button>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Amount (MWK)</label>
+                            <div class="input-group">
+                                <input type="number" class="form-input" id="transferAmount" placeholder="0.00" min="0" step="0.01" required>
+                                <span class="input-addon">MWK</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Date</label>
+                            <input type="date" class="form-input" id="transferDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Notes</label>
+                            <textarea class="form-textarea" id="transferNotes" placeholder="Optional notes..."></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline" onclick="closeModal('modalTransfer')">Cancel</button>
+                    <button class="btn btn-primary" onclick="submitTransfer()">Transfer</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-overlay" id="modalExport">
+            <div class="modal">
+                <div class="modal-header">
+                    <h2><i class="fas fa-download text-primary"></i> Export Data</h2>
+                    <button class="btn btn-ghost btn-icon" onclick="closeModal('modalExport')"><i class="fas fa-xmark"></i></button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label">Export Format</label>
+                        <div class="flex gap-2">
+                            <button class="filter-chip active" onclick="selectExportFormat(this, 'pdf')">PDF</button>
+                            <button class="filter-chip" onclick="selectExportFormat(this, 'excel')">Excel</button>
+                            <button class="filter-chip" onclick="selectExportFormat(this, 'csv')">CSV</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Date Range</label>
+                        <div class="flex gap-2">
+                            <input type="date" class="form-input" id="exportFrom">
+                            <input type="date" class="form-input" id="exportTo">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Data to Export</label>
+                        <div class="flex flex-col gap-2">
+                            <label class="flex items-center gap-2" style="cursor: pointer;">
+                                <input type="checkbox" checked style="accent-color: var(--primary);">
+                                <span class="text-xs">Transactions</span>
+                            </label>
+                            <label class="flex items-center gap-2" style="cursor: pointer;">
+                                <input type="checkbox" checked style="accent-color: var(--primary);">
+                                <span class="text-xs">Accounts</span>
+                            </label>
+                            <label class="flex items-center gap-2" style="cursor: pointer;">
+                                <input type="checkbox" style="accent-color: var(--primary);">
+                                <span class="text-xs">Debts</span>
+                            </label>
+                            <label class="flex items-center gap-2" style="cursor: pointer;">
+                                <input type="checkbox" style="accent-color: var(--primary);">
+                                <span class="text-xs">Budgets</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline" onclick="closeModal('modalExport')">Cancel</button>
+                    <button class="btn btn-primary" onclick="exportData()">Export</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-overlay" id="modalFilterTransactions">
+            <div class="modal">
+                <div class="modal-header">
+                    <h2><i class="fas fa-filter text-primary"></i> Filter Transactions</h2>
+                    <button class="btn btn-ghost btn-icon" onclick="closeModal('modalFilterTransactions')"><i class="fas fa-xmark"></i></button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label">Date Range</label>
+                        <div class="flex gap-2">
+                            <input type="date" class="form-input" id="filterFrom">
+                            <input type="date" class="form-input" id="filterTo">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Account</label>
+                        <select class="form-select" id="filterAccount"><option value="">All Accounts</option></select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Category</label>
+                        <select class="form-select" id="filterCategory">
+                            <option value="">All Categories</option>
+                            <option value="Food">Food</option>
+                            <option value="Fuel">Fuel</option>
+                            <option value="Rent">Rent</option>
+                            <option value="Utilities">Utilities</option>
+                            <option value="School Fees">School Fees</option>
+                            <option value="Medical">Medical</option>
+                            <option value="Transport">Transport</option>
+                            <option value="Entertainment">Entertainment</option>
+                            <option value="Business">Business</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Status</label>
+                        <div class="flex gap-2">
+                            <button class="filter-chip active">All</button>
+                            <button class="filter-chip">Completed</button>
+                            <button class="filter-chip">Pending</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline" onclick="closeModal('modalFilterTransactions')">Cancel</button>
+                    <button class="btn btn-primary" onclick="applyFilters()">Apply Filters</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-overlay" id="modalPayment">
+            <div class="modal" style="max-width:440px;">
+                <div class="modal-header" style="background:linear-gradient(135deg,var(--primary),var(--primary-dark));border-radius:var(--radius-lg) var(--radius-lg) 0 0;padding:16px 16px 14px;">
+                    <div style="display:flex;align-items:center;gap:10px;">
+                        <div style="width:36px;height:36px;background:rgba(255,255,255,0.15);border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;flex-shrink:0;"><i class="fas fa-money-bill-wave"></i></div>
+                        <div>
+                            <h2 style="color:#fff;font-size:13px;margin:0;">Record Payment</h2>
+                            <div style="color:rgba(255,255,255,0.75);font-size:10px;margin-top:1px;" id="paymentPersonName">—</div>
+                        </div>
+                    </div>
+                    <button class="btn btn-ghost btn-icon" onclick="closeModal('modalPayment')" style="color:rgba(255,255,255,0.8);"><i class="fas fa-xmark"></i></button>
+                </div>
+
+                <!-- Debt balance strip -->
+                <div style="background:var(--surface-elevated);border-bottom:1px solid var(--border);padding:10px 16px;display:flex;gap:0;">
+                    <div style="flex:1;text-align:center;padding:6px 4px;border-right:1px solid var(--border);">
+                        <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);margin-bottom:3px;">Total Debt</div>
+                        <div style="font-size:12px;font-weight:700;color:var(--text-primary);" id="paymentTotalAmt">—</div>
+                    </div>
+                    <div style="flex:1;text-align:center;padding:6px 4px;border-right:1px solid var(--border);">
+                        <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);margin-bottom:3px;">Paid So Far</div>
+                        <div style="font-size:12px;font-weight:700;color:var(--success);" id="paymentPaidAmt">—</div>
+                    </div>
+                    <div style="flex:1;text-align:center;padding:6px 4px;">
+                        <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);margin-bottom:3px;">Remaining</div>
+                        <div style="font-size:12px;font-weight:700;color:var(--danger);" id="paymentRemainingAmt">—</div>
+                    </div>
+                </div>
+
+                <div class="modal-body" style="padding:14px 16px;">
+                    <form id="paymentForm" autocomplete="off">
+                        <input type="hidden" id="paymentDebtId">
+
+                        <!-- Full payment toggle -->
+                        <div style="margin-bottom:14px;">
+                            <label id="fullPaymentLabel" style="display:flex;align-items:center;gap:10px;cursor:pointer;padding:11px 13px;background:var(--success-light);border-radius:10px;border:1.5px solid var(--success);transition:var(--transition);">
+                                <div style="position:relative;width:40px;height:22px;flex-shrink:0;">
+                                    <input type="checkbox" id="fullPaymentCheck" onchange="toggleFullPayment(this)" style="opacity:0;position:absolute;width:100%;height:100%;cursor:pointer;margin:0;z-index:1;">
+                                    <div id="fullPaymentTrack" style="width:40px;height:22px;background:#cbd5e1;border-radius:11px;transition:background .25s;"></div>
+                                    <div id="fullPaymentThumb" style="position:absolute;top:3px;left:3px;width:16px;height:16px;background:#fff;border-radius:50%;box-shadow:0 1px 4px rgba(0,0,0,.2);transition:left .25s;"></div>
+                                </div>
+                                <div>
+                                    <div style="font-size:12px;font-weight:700;color:var(--success);">Full Payment</div>
+                                    <div style="font-size:10px;color:var(--text-muted);margin-top:1px;">Auto-fills entire remaining balance</div>
+                                </div>
+                            </label>
+                        </div>
+
+                        <!-- Payment amount -->
+                        <div class="form-group" id="partialAmountGroup">
+                            <label class="form-label">Payment Amount</label>
+                            <div class="input-group">
+                                <input type="number" class="form-input" id="paymentAmount" placeholder="0.00" min="0" step="0.01" oninput="updatePaymentBreakdown()" required>
+                                <span class="input-addon">MWK</span>
+                            </div>
+                        </div>
+
+                        <!-- Transfer fee -->
+                        <div class="form-group">
+                            <label class="form-label" style="display:flex;align-items:center;justify-content:space-between;">
+                                <span>Transfer Fee <span style="font-weight:400;color:var(--text-muted);">(optional)</span></span>
+                                <div style="display:flex;gap:4px;">
+                                    <button type="button" id="payFeeFixed" class="filter-chip active" style="padding:3px 9px;font-size:10px;" onclick="setPayFeeType('fixed')">Fixed</button>
+                                    <button type="button" id="payFeePercent" class="filter-chip" style="padding:3px 9px;font-size:10px;" onclick="setPayFeeType('percent')">%</button>
+                                </div>
+                            </label>
+                            <div class="input-group">
+                                <input type="number" class="form-input" id="paymentFee" placeholder="0.00" min="0" step="0.01" oninput="updatePaymentBreakdown()">
+                                <span class="input-addon" id="payFeeAddon">MWK</span>
+                            </div>
+                        </div>
+
+                        <!-- Live breakdown -->
+                        <div id="paymentBreakdown" style="display:none;background:var(--border-light);border-radius:10px;padding:11px 13px;margin-bottom:14px;border:1px solid var(--border);">
+                            <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);margin-bottom:8px;">Breakdown</div>
+                            <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:5px;">
+                                <span style="color:var(--text-secondary);">Debt payment</span>
+                                <span style="font-weight:600;" id="bdPayment">MWK 0.00</span>
+                            </div>
+                            <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:8px;">
+                                <span style="color:var(--text-secondary);display:flex;align-items:center;gap:5px;"><i class="fas fa-arrow-right" style="font-size:9px;"></i>Transfer fee</span>
+                                <span style="font-weight:600;color:var(--warning);" id="bdFee">MWK 0.00</span>
+                            </div>
+                            <div style="border-top:1px dashed var(--border);padding-top:7px;display:flex;justify-content:space-between;align-items:center;">
+                                <span style="font-size:11px;font-weight:700;color:var(--text-primary);">Total deducted from account</span>
+                                <span style="font-size:13px;font-weight:700;color:var(--danger);" id="bdTotal">MWK 0.00</span>
+                            </div>
+                        </div>
+
+                        <!-- Account -->
+                        <div class="form-group">
+                            <label class="form-label">Pay From Account</label>
+                            <input type="hidden" id="paymentAccountId">
+                            <button type="button" class="picker-trigger" id="paymentAccountTrigger" onclick="openAccountPicker('paymentAccountId','paymentAccountTrigger','Pay From Account',updatePaymentAccountInfo)">
+                                <span class="trigger-placeholder">Select account</span>
+                                <i class="fas fa-chevron-down trigger-chevron"></i>
+                            </button>
+                            <div id="paymentAccountBalance" style="font-size:11px;color:var(--text-muted);margin-top:5px;padding:5px 8px;background:var(--border-light);border-radius:6px;display:none;"></div>
+                        </div>
+
+                        <!-- Date -->
+                        <div class="form-group">
+                            <label class="form-label">Payment Date</label>
+                            <input type="date" class="form-input" id="paymentDate" required>
+                        </div>
+
+                        <!-- Notes -->
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label class="form-label">Notes</label>
+                            <textarea class="form-textarea" id="paymentNotes" placeholder="Optional notes..." style="min-height:60px;"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer" style="padding:12px 16px;gap:8px;">
+                    <button class="btn btn-outline" onclick="closeModal('modalPayment')" style="flex:1;">Cancel</button>
+                    <button class="btn btn-success" onclick="submitPayment()" style="flex:2;"><i class="fas fa-check"></i> Record Payment</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Custom Picker Bottom Sheet -->
+        <div class="picker-overlay" id="pickerOverlay" onclick="closePicker(event)">
+            <div class="picker-sheet" id="pickerSheet">
+                <div class="picker-handle"></div>
+                <div class="picker-header">
+                    <div class="picker-title" id="pickerTitle">Select</div>
+                    <div class="picker-subtitle" id="pickerSubtitle"></div>
+                </div>
+                <div class="picker-search-wrap" id="pickerSearchWrap">
+                    <div class="picker-search-container">
+                        <i class="fas fa-search picker-search-icon"></i>
+                        <input type="text" class="picker-search" id="pickerSearch" placeholder="Search..." oninput="filterPickerItems(this.value)">
+                    </div>
+                </div>
+                <div class="picker-list" id="pickerList"></div>
+            </div>
+        </div>
+
+        <!-- Confirm Modal (replaces browser confirm/alert) -->
+        <div class="modal-overlay" id="modalConfirm" style="z-index: 2000;">
+            <div class="modal" style="max-width: 320px;">
+                <div class="modal-header">
+                    <h2 id="confirmTitle"><i class="fas fa-triangle-exclamation text-warning"></i> Confirm</h2>
+                </div>
+                <div class="modal-body">
+                    <p id="confirmMessage" style="font-size: 13px; color: var(--text-secondary); line-height: 1.6;"></p>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline" id="confirmCancelBtn">Cancel</button>
+                    <button class="btn btn-danger" id="confirmOkBtn">Confirm</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // C.CasH - GitHub Gist Database Backend
+        // ============================================
+
+        const AppState = {
+            currentUser: null,
+            isDarkMode: false,
+            pin: '',
+            accounts: [],
+            transactions: [],
+            debts: [],
+            budgets: [],
+            notifications: [],
+            currentDebtType: 'owe',
+            currentDebtId: null,
+            exportFormat: 'pdf',
+            github: {
+                token: localStorage.getItem('ccash_github_token') || '',
+                gistId: localStorage.getItem('ccash_github_gist') || '',
+                connected: false,
+                syncing: false
+            }
+        };
+
+        // GitHub Gist Database Class
+        class GitHubDB {
+            constructor(token, gistId = null) {
+                this.token = token;
+                this.gistId = gistId;
+                this.baseUrl = 'https://api.github.com';
+                this.filename = 'ccash_data.json';
+            }
+
+            async testConnection() {
+                const res = await fetch(`${this.baseUrl}/user`, {
+                    headers: { 'Authorization': `token ${this.token}`, 'Accept': 'application/vnd.github.v3+json' }
+                });
+                if (!res.ok) throw new Error('Invalid token');
+                return await res.json();
+            }
+
+            async createGist() {
+                const data = this.getPayload();
+                const res = await fetch(`${this.baseUrl}/gists`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `token ${this.token}`,
+                        'Accept': 'application/vnd.github.v3+json',
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        description: 'C.CasH Financial Data - Control Every Kwacha',
+                        public: false,
+                        files: { [this.filename]: { content: JSON.stringify(data, null, 2) } }
+                    })
+                });
+                if (!res.ok) throw new Error('Failed to create Gist');
+                const gist = await res.json();
+                this.gistId = gist.id;
+                localStorage.setItem('ccash_github_gist', this.gistId);
+                return gist;
+            }
+
+            async read() {
+                if (!this.gistId) return null;
+                const res = await fetch(`${this.baseUrl}/gists/${this.gistId}`, {
+                    headers: { 'Authorization': `token ${this.token}`, 'Accept': 'application/vnd.github.v3+json' }
+                });
+                if (!res.ok) throw new Error('Failed to read Gist');
+                const gist = await res.json();
+                const content = gist.files[this.filename]?.content;
+                return content ? JSON.parse(content) : null;
+            }
+
+            async write(data) {
+                if (!this.gistId) {
+                    await this.createGist();
+                }
+                const res = await fetch(`${this.baseUrl}/gists/${this.gistId}`, {
+                    method: 'PATCH',
+                    headers: {
+                        'Authorization': `token ${this.token}`,
+                        'Accept': 'application/vnd.github.v3+json',
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        files: { [this.filename]: { content: JSON.stringify(data, null, 2) } }
+                    })
+                });
+                if (!res.ok) throw new Error('Failed to update Gist');
+                return await res.json();
+            }
+
+            getPayload() {
+                return {
+                    accounts: AppState.accounts,
+                    transactions: AppState.transactions,
+                    debts: AppState.debts,
+                    budgets: AppState.budgets,
+                    notifications: AppState.notifications,
+                    lastSync: new Date().toISOString(),
+                    version: '2.0.0',
+                    app: 'C.CasH'
+                };
+            }
+        }
+
+        let githubDB = null;
+
+        async function connectGitHub() {
+            const token = document.getElementById('githubToken').value.trim();
+            const gistId = document.getElementById('githubGistId').value.trim();
+            const btn = document.getElementById('btnConnectGithub');
+            const status = document.getElementById('githubStatus');
+
+            if (!token) {
+                showToast('Please enter a GitHub Personal Access Token', 'error');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Connecting...';
+            updateSyncStatus('syncing', 'Connecting...');
+
+            try {
+                githubDB = new GitHubDB(token, gistId || null);
+                const user = await githubDB.testConnection();
+
+                localStorage.setItem('ccash_github_token', token);
+                if (gistId) localStorage.setItem('ccash_github_gist', gistId);
+
+                AppState.github.token = token;
+                AppState.github.gistId = githubDB.gistId || gistId;
+
+                // Try to read existing data
+                const data = await githubDB.read();
+                if (data) {
+                    AppState.accounts = data.accounts || [];
+                    AppState.transactions = data.transactions || [];
+                    AppState.debts = data.debts || [];
+                    AppState.budgets = data.budgets || [];
+                    AppState.notifications = data.notifications || [];
+                    showToast('Data loaded from GitHub Gist!', 'success');
+                } else {
+                    // Initialize with demo data and save
+                    initDemoData();
+                    await githubDB.write(githubDB.getPayload());
+                    showToast('New Gist created with demo data!', 'success');
+                }
+
+                AppState.github.connected = true;
+                document.getElementById('btnSyncGithub').disabled = false;
+                status.innerHTML = `<i class="fas fa-check-circle text-success"></i> Connected as ${user.login}`;
+                updateSyncStatus('synced', 'Synced');
+                refreshDashboard();
+
+            } catch (err) {
+                console.error(err);
+                showToast('Connection failed: ' + err.message, 'error');
+                status.textContent = 'Connection failed: ' + err.message;
+                updateSyncStatus('error', 'Error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-plug"></i> Connect';
+            }
+        }
+
+        async function forceSync() {
+            if (!githubDB || !AppState.github.connected) {
+                showToast('Not connected to GitHub', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('btnSyncGithub');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Syncing...';
+            updateSyncStatus('syncing', 'Syncing...');
+
+            try {
+                await githubDB.write(githubDB.getPayload());
+                showToast('Data synced to GitHub successfully!', 'success');
+                updateSyncStatus('synced', 'Synced');
+            } catch (err) {
+                showToast('Sync failed: ' + err.message, 'error');
+                updateSyncStatus('error', 'Sync Failed');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-rotate"></i> Sync Now';
+            }
+        }
+
+        async function autoSync() {
+            if (AppState.github.connected && githubDB && !AppState.github.syncing) {
+                try {
+                    AppState.github.syncing = true;
+                    updateSyncStatus('syncing', 'Auto-sync...');
+                    await githubDB.write(githubDB.getPayload());
+                    updateSyncStatus('synced', 'Synced');
+                } catch (e) {
+                    updateSyncStatus('offline', 'Offline');
+                } finally {
+                    AppState.github.syncing = false;
+                }
+            }
+        }
+
+        function updateSyncStatus(status, text) {
+            const el = document.getElementById('syncStatus');
+            if (!el) return;
+            const icons = { syncing: 'fa-spinner fa-spin', synced: 'fa-cloud', offline: 'fa-wifi-slash', error: 'fa-triangle-exclamation' };
+            el.className = `sync-status ${status}`;
+            el.innerHTML = `<i class="fas ${icons[status]}"></i> <span>${text}</span>`;
+        }
+
+        // ============================================
+        // Data Management
+        // ============================================
+
+        function initDemoData() {
+            const today = new Date();
+            AppState.accounts = [
+                { id: 1, name: 'Salary Account', type: 'Salary Account', balance: 450000, openingBalance: 450000, notes: 'Main salary account' },
+                { id: 2, name: 'Airtel Money', type: 'Airtel Money', balance: 85000, openingBalance: 85000, notes: 'Mobile money wallet' },
+                { id: 3, name: 'TNM Mpamba', type: 'TNM Mpamba', balance: 32000, openingBalance: 32000, notes: 'Secondary mobile wallet' },
+                { id: 4, name: 'Savings', type: 'Savings Account', balance: 150000, openingBalance: 150000, notes: 'Emergency fund' },
+                { id: 5, name: 'Business', type: 'Business Account', balance: 275000, openingBalance: 275000, notes: 'Business operations' }
+            ];
+
+            AppState.transactions = [
+                { id: 1, type: 'income', date: formatDate(today), amount: 450000, source: 'Monthly Salary', accountId: 1, accountName: 'Salary Account', notes: 'June salary', category: 'Salary' },
+                { id: 2, type: 'expense', date: formatDate(today), amount: 85000, category: 'Rent', accountId: 1, accountName: 'Salary Account', description: 'House rent', notes: '' },
+                { id: 3, type: 'expense', date: formatDate(today), amount: 25000, category: 'Food', accountId: 2, accountName: 'Airtel Money', description: 'Groceries', notes: '' },
+                { id: 4, type: 'expense', date: formatDate(today), amount: 15000, category: 'Fuel', accountId: 2, accountName: 'Airtel Money', description: 'Petrol', notes: '' },
+                { id: 5, type: 'expense', date: formatDate(today), amount: 12000, category: 'Transport', accountId: 3, accountName: 'TNM Mpamba', description: 'Minibus fare', notes: '' },
+                { id: 6, type: 'income', date: formatDate(today), amount: 75000, source: 'Side Business', accountId: 5, accountName: 'Business', notes: 'Consulting fee', category: 'Business' },
+                { id: 7, type: 'expense', date: formatDate(today), amount: 18000, category: 'Utilities', accountId: 1, accountName: 'Salary Account', description: 'Electricity bill', notes: '' },
+                { id: 8, type: 'expense', date: formatDate(today), amount: 45000, category: 'School Fees', accountId: 1, accountName: 'Salary Account', description: 'Term fees', notes: '' }
+            ];
+
+            const nextWeek = new Date(today); nextWeek.setDate(today.getDate() + 7);
+            const nextMonth = new Date(today); nextMonth.setDate(today.getDate() + 30);
+
+            AppState.debts = [
+                { id: 1, type: 'owe', person: 'John Banda', phone: '+265991234567', amount: 50000, transactionFee: 1000, totalDebt: 51000, date: formatDate(today), dueDate: formatDate(nextWeek), notes: 'Emergency loan', status: 'outstanding', payments: [] },
+                { id: 2, type: 'owe', person: 'Mary Chirwa', phone: '+265992345678', amount: 25000, transactionFee: 500, totalDebt: 25500, date: formatDate(today), dueDate: formatDate(nextMonth), notes: 'Transport help', status: 'partial', payments: [{ amount: 10000, date: formatDate(today) }] },
+                { id: 3, type: 'owed', person: 'Peter Phiri', phone: '+265993456789', amount: 75000, transactionFee: 0, totalDebt: 75000, date: formatDate(today), dueDate: formatDate(nextWeek), notes: 'Business investment', status: 'outstanding', payments: [] },
+                { id: 4, type: 'owed', person: 'Grace Moyo', phone: '+265994567890', amount: 30000, transactionFee: 0, totalDebt: 30000, date: formatDate(today), dueDate: formatDate(nextMonth), notes: 'Personal loan', status: 'partial', payments: [{ amount: 15000, date: formatDate(today) }] }
+            ];
+
+            AppState.budgets = [
+                { id: 1, month: '2024-06', category: 'Food', amount: 50000, spent: 25000 },
+                { id: 2, month: '2024-06', category: 'Fuel', amount: 30000, spent: 15000 },
+                { id: 3, month: '2024-06', category: 'Rent', amount: 85000, spent: 85000 },
+                { id: 4, month: '2024-06', category: 'Utilities', amount: 20000, spent: 18000 },
+                { id: 5, month: '2024-06', category: 'Entertainment', amount: 15000, spent: 5000 }
+            ];
+
+            AppState.notifications = [
+                { id: 1, title: 'Debt Due Soon', message: 'Payment to John Banda (MWK 51,000) is due in 7 days', type: 'warning', read: false, date: formatDate(today) },
+                { id: 2, title: 'Budget Alert', message: 'You have used 90% of your Utilities budget', type: 'warning', read: false, date: formatDate(today) },
+                { id: 3, title: 'Income Received', message: 'MWK 450,000 salary deposited to Salary Account', type: 'success', read: true, date: formatDate(today) },
+                { id: 4, title: 'Overdue Debt', message: 'Payment from Peter Phiri (MWK 75,000) is overdue', type: 'danger', read: false, date: formatDate(today) }
+            ];
+        }
+
+        function formatDate(date) { return date.toISOString().split('T')[0]; }
+        function formatCurrency(amount) { return 'MWK ' + parseFloat(amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+
+        // ============================================
+        // UI Functions
+        // ============================================
+
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            const navItem = document.querySelector(`.nav-item[data-page="${pageId}"]`);
+            if (navItem) navItem.classList.add('active');
+            const isAuthPage = ['pageLogin', 'pageRegister', 'pageForgot', 'pagePIN'].includes(pageId);
+            document.getElementById('bottomNav').style.display = isAuthPage ? 'none' : 'flex';
+            document.getElementById('fabButton').style.display = isAuthPage ? 'none' : 'flex';
+            if (pageId === 'pageDashboard') refreshDashboard();
+            if (pageId === 'pageAccounts') refreshAccounts();
+            if (pageId === 'pageTransactions') refreshTransactions();
+            if (pageId === 'pageDebts') refreshDebts();
+            if (pageId === 'pageBudget') refreshBudget();
+            if (pageId === 'pageReports') refreshReports();
+            if (pageId === 'pageNotifications') refreshNotifications();
+            if (pageId === 'pageSettings') loadGitHubSettings();
+            window.scrollTo(0, 0);
+        }
+
+        function loadGitHubSettings() {
+            const token = localStorage.getItem('ccash_github_token');
+            const gist = localStorage.getItem('ccash_github_gist');
+            if (token) document.getElementById('githubToken').value = token;
+            if (gist) document.getElementById('githubGistId').value = gist;
+            if (AppState.github.connected) {
+                document.getElementById('githubStatus').innerHTML = '<i class="fas fa-check-circle text-success"></i> Connected';
+                document.getElementById('btnSyncGithub').disabled = false;
+            }
+        }
+
+        function showModal(modalId) {
+            document.getElementById(modalId).classList.add('open');
+            document.body.style.overflow = 'hidden';
+            const today = formatDate(new Date());
+            document.querySelectorAll(`#${modalId} input[type="date"]`).forEach(input => { if (!input.value) input.value = today; });
+            populateAccountSelects();
+            // Populate person names datalist for debt modal
+            if (modalId === 'modalAddDebt') {
+                const names = [...new Set(AppState.debts.map(d => d.person))].sort();
+                document.getElementById('debtPersonNames').innerHTML = names.map(n => `<option value="${n}">`).join('');
+                // Populate existing person select
+                const sel = document.getElementById('existingPersonSelect');
+                sel.innerHTML = '<option value="">— New person —</option>' + names.map(n => {
+                    const latest = AppState.debts.filter(d => d.person === n).slice(-1)[0];
+                    return `<option value="${n}" data-phone="${latest?.phone || ''}">${n}</option>`;
+                }).join('');
+                sel.value = '';
+                document.getElementById('debtPerson').value = '';
+                document.getElementById('debtPhone').value = '';
+            }
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('open');
+            document.body.style.overflow = '';
+            // Reset picker triggers inside this modal back to placeholder state
+            document.querySelectorAll(`#${modalId} .picker-trigger`).forEach(t => {
+                const ph = t.dataset.placeholder || 'Select';
+                t.innerHTML = `<span class="trigger-placeholder">${ph}</span><i class="fas fa-chevron-down trigger-chevron"></i>`;
+                t.classList.remove('filled');
+            });
+        }
+
+        function toggleFabMenu() {
+            const menu = document.getElementById('fabMenu');
+            const icon = document.getElementById('fabIcon');
+            menu.classList.toggle('open');
+            icon.className = menu.classList.contains('open') ? 'fas fa-xmark' : 'fas fa-plus';
+        }
+
+        function showConfirm(title, message, okLabel, okClass, onOk) {
+            document.getElementById('confirmTitle').innerHTML = '<i class="fas fa-triangle-exclamation text-warning"></i> ' + title;
+            document.getElementById('confirmMessage').textContent = message;
+            const okBtn = document.getElementById('confirmOkBtn');
+            const cancelBtn = document.getElementById('confirmCancelBtn');
+            okBtn.textContent = okLabel || 'Confirm';
+            okBtn.className = 'btn ' + (okClass || 'btn-danger');
+            const close = () => { document.getElementById('modalConfirm').classList.remove('open'); document.body.style.overflow = ''; };
+            okBtn.onclick = () => { close(); onOk(); };
+            cancelBtn.onclick = close;
+            document.getElementById('modalConfirm').classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            const icons = { success: 'fa-check', error: 'fa-xmark', warning: 'fa-exclamation', info: 'fa-info' };
+            toast.innerHTML = `<div class="toast-icon"><i class="fas ${icons[type]}"></i></div><div>${message}</div>`;
+            container.appendChild(toast);
+            setTimeout(() => { toast.style.opacity = '0'; toast.style.transform = 'translateY(-20px)'; setTimeout(() => toast.remove(), 300); }, 3000);
+        }
+
+        function toggleTheme() {
+            AppState.isDarkMode = !AppState.isDarkMode;
+            document.documentElement.setAttribute('data-theme', AppState.isDarkMode ? 'dark' : 'light');
+            document.getElementById('themeIcon').className = AppState.isDarkMode ? 'fas fa-sun' : 'fas fa-moon';
+            document.getElementById('darkModeToggle').classList.toggle('active', AppState.isDarkMode);
+            localStorage.setItem('ccash_darkmode', AppState.isDarkMode);
+        }
+
+        // PIN
+        let pinBuffer = '';
+        function enterPin(digit) { if (pinBuffer.length < 4) { pinBuffer += digit; updatePinDisplay(); } }
+        function clearPin() { pinBuffer = pinBuffer.slice(0, -1); updatePinDisplay(); }
+        function updatePinDisplay() { document.querySelectorAll('#pinDisplay .pin-dot').forEach((dot, i) => dot.classList.toggle('filled', i < pinBuffer.length)); }
+        function submitPin() {
+            if (pinBuffer.length === 4) { showToast('PIN verified successfully', 'success'); pinBuffer = ''; updatePinDisplay(); showPage('pageDashboard'); }
+            else { showToast('Please enter 4 digits', 'error'); document.getElementById('pinDisplay').style.animation = 'shake 0.3s'; setTimeout(() => document.getElementById('pinDisplay').style.animation = '', 300); }
+        }
+
+        // ============================================
+        // Form Submissions
+        // ============================================
+
+        function populateAccountSelects() {
+            // Legacy selects replaced by custom pickers — keeping for filterAccount only
+            const filterAcc = document.getElementById('filterAccount');
+            if (filterAcc) {
+                filterAcc.innerHTML = '<option value="">All Accounts</option>';
+                AppState.accounts.forEach(a => { filterAcc.innerHTML += `<option value="${a.id}">${a.name}</option>`; });
+            }
+        }
+
+        // ============================================
+        // Custom Picker Engine
+        // ============================================
+
+        const ACCOUNT_ICONS = {
+            'Salary Account': { icon: 'fa-briefcase', color: '#0F766E' },
+            'Airtel Money':   { icon: 'fa-mobile-screen', color: '#E4002B' },
+            'TNM Mpamba':     { icon: 'fa-mobile-screen-button', color: '#FF6600' },
+            'Bank Account':   { icon: 'fa-building-columns', color: '#1D4ED8' },
+            'Savings Account':{ icon: 'fa-piggy-bank', color: '#7C3AED' },
+            'Business Account':{ icon: 'fa-chart-line', color: '#059669' },
+            'Cash Wallet':    { icon: 'fa-wallet', color: '#D97706' },
+            'Custom':         { icon: 'fa-star', color: '#DB2777' },
+        };
+        const ACCOUNT_COLORS = ['#0F766E','#059669','#D97706','#2563EB','#7C3AED','#DB2777','#DC2626','#0891B2'];
+        const CATEGORIES = [
+            { value: 'Food',          icon: 'fa-utensils',        color: '#EA580C' },
+            { value: 'Fuel',          icon: 'fa-gas-pump',        color: '#D97706' },
+            { value: 'Rent',          icon: 'fa-house',           color: '#0891B2' },
+            { value: 'Utilities',     icon: 'fa-bolt',            color: '#7C3AED' },
+            { value: 'School Fees',   icon: 'fa-graduation-cap',  color: '#1D4ED8' },
+            { value: 'Medical',       icon: 'fa-heart-pulse',     color: '#E11D48' },
+            { value: 'Transport',     icon: 'fa-bus',             color: '#0F766E' },
+            { value: 'Entertainment', icon: 'fa-film',            color: '#DB2777' },
+            { value: 'Business',      icon: 'fa-briefcase',       color: '#059669' },
+            { value: 'Bank Charges',  icon: 'fa-landmark',        color: '#64748B' },
+            { value: 'Debt Payment',  icon: 'fa-hand-holding-dollar', color: '#F59E0B' },
+            { value: 'Other',         icon: 'fa-ellipsis',        color: '#94A3B8' },
+        ];
+        const ACCOUNT_TYPES = [
+            { value: 'Salary Account',  icon: 'fa-briefcase',            color: '#0F766E', sub: 'Monthly salary & wages' },
+            { value: 'Airtel Money',    icon: 'fa-mobile-screen',        color: '#E4002B', sub: 'Airtel mobile money' },
+            { value: 'TNM Mpamba',      icon: 'fa-mobile-screen-button', color: '#FF6600', sub: 'TNM Mpamba wallet' },
+            { value: 'Bank Account',    icon: 'fa-building-columns',     color: '#1D4ED8', sub: 'Commercial bank account' },
+            { value: 'Savings Account', icon: 'fa-piggy-bank',           color: '#7C3AED', sub: 'Savings & emergency fund' },
+            { value: 'Business Account',icon: 'fa-chart-line',           color: '#059669', sub: 'Business operations' },
+            { value: 'Cash Wallet',     icon: 'fa-wallet',               color: '#D97706', sub: 'Physical cash on hand' },
+            { value: 'Custom',          icon: 'fa-star',                 color: '#DB2777', sub: 'Custom account type' },
+        ];
+
+        let _pickerCallback = null;
+        let _pickerItems = [];
+
+        function openAccountPicker(hiddenInputId, triggerId, title, callback) {
+            _pickerCallback = callback;
+            const currentVal = document.getElementById(hiddenInputId)?.value;
+            const items = AppState.accounts.map((a, i) => {
+                const meta = ACCOUNT_ICONS[a.type] || { icon: 'fa-wallet', color: ACCOUNT_COLORS[i % ACCOUNT_COLORS.length] };
+                return {
+                    id: String(a.id),
+                    label: a.name,
+                    sub: a.type,
+                    value: formatCurrency(a.balance),
+                    icon: meta.icon,
+                    color: meta.color,
+                    selected: String(a.id) === String(currentVal),
+                    onSelect: (item) => {
+                        document.getElementById(hiddenInputId).value = item.id;
+                        const trigger = document.getElementById(triggerId);
+                        trigger.innerHTML = `
+                            <div class="trigger-icon" style="background:${item.color}"><i class="fas ${item.icon}"></i></div>
+                            <div class="trigger-body">
+                                <div class="trigger-label">${item.label}</div>
+                                <div class="trigger-sub">${item.value}</div>
+                            </div>
+                            <i class="fas fa-chevron-down trigger-chevron"></i>`;
+                        trigger.classList.add('filled');
+                        if (callback) callback(a);
+                    }
+                };
+            });
+            openPicker(title, 'Tap to select which account', items, items.length > 4);
+        }
+
+        function openCategoryPicker(hiddenInputId, triggerId) {
+            const currentVal = document.getElementById(hiddenInputId)?.value;
+            const items = CATEGORIES.map(c => ({
+                id: c.value, label: c.value, sub: '', value: '', icon: c.icon, color: c.color,
+                selected: c.value === currentVal,
+                onSelect: (item) => {
+                    document.getElementById(hiddenInputId).value = item.id;
+                    const trigger = document.getElementById(triggerId);
+                    trigger.innerHTML = `
+                        <div class="trigger-icon" style="background:${item.color}"><i class="fas ${item.icon}"></i></div>
+                        <div class="trigger-body"><div class="trigger-label">${item.label}</div></div>
+                        <i class="fas fa-chevron-down trigger-chevron"></i>`;
+                    trigger.classList.add('filled');
+                }
+            }));
+            openPicker('Category', 'Select expense category', items, false);
+        }
+
+        function openAccountTypePicker() {
+            const currentVal = document.getElementById('accountType')?.value;
+            const items = ACCOUNT_TYPES.map(t => ({
+                id: t.value, label: t.value, sub: t.sub, value: '', icon: t.icon, color: t.color,
+                selected: t.value === currentVal,
+                onSelect: (item) => {
+                    document.getElementById('accountType').value = item.id;
+                    const trigger = document.getElementById('accountTypeTrigger');
+                    trigger.innerHTML = `
+                        <div class="trigger-icon" style="background:${item.color}"><i class="fas ${item.icon}"></i></div>
+                        <div class="trigger-body">
+                            <div class="trigger-label">${item.label}</div>
+                            <div class="trigger-sub">${item.sub}</div>
+                        </div>
+                        <i class="fas fa-chevron-down trigger-chevron"></i>`;
+                    trigger.classList.add('filled');
+                }
+            }));
+            openPicker('Account Type', 'Select account type', items, false);
+        }
+
+        function openPicker(title, subtitle, items, showSearch) {
+            _pickerItems = items;
+            document.getElementById('pickerTitle').textContent = title;
+            document.getElementById('pickerSubtitle').textContent = subtitle;
+            const searchWrap = document.getElementById('pickerSearchWrap');
+            searchWrap.classList.toggle('visible', showSearch);
+            document.getElementById('pickerSearch').value = '';
+            renderPickerItems(items);
+            document.getElementById('pickerOverlay').classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function renderPickerItems(items) {
+            document.getElementById('pickerList').innerHTML = items.map(item => `
+                <div class="picker-item ${item.selected ? 'selected' : ''}" onclick="selectPickerItem('${item.id}')">
+                    <div class="picker-item-icon" style="background:${item.color}"><i class="fas ${item.icon}"></i></div>
+                    <div class="picker-item-body">
+                        <div class="picker-item-label">${item.label}</div>
+                        ${item.sub ? `<div class="picker-item-sub">${item.sub}</div>` : ''}
+                    </div>
+                    ${item.value ? `<div class="picker-item-value" style="color:var(--primary)">${item.value}</div>` : ''}
+                    <div class="picker-item-check"><i class="fas fa-check" style="font-size:10px;"></i></div>
+                </div>
+            `).join('');
+        }
+
+        function selectPickerItem(id) {
+            const item = _pickerItems.find(i => i.id === id);
+            if (!item) return;
+            _pickerItems.forEach(i => i.selected = i.id === id);
+            renderPickerItems(_pickerItems);
+            setTimeout(() => {
+                item.onSelect(item);
+                closePicker();
+            }, 150);
+        }
+
+        function filterPickerItems(query) {
+            const q = query.toLowerCase();
+            const filtered = q ? _pickerItems.filter(i => i.label.toLowerCase().includes(q) || (i.sub || '').toLowerCase().includes(q)) : _pickerItems;
+            renderPickerItems(filtered);
+        }
+
+        function closePicker(e) {
+            if (e && e.target !== document.getElementById('pickerOverlay')) return;
+            document.getElementById('pickerOverlay').classList.remove('open');
+            document.body.style.overflow = '';
+        }
+
+        function updatePaymentAccountInfo(account) {
+            const el = document.getElementById('paymentAccountBalance');
+            if (account) {
+                el.style.display = 'block';
+                el.innerHTML = '<i class="fas fa-wallet" style="color:var(--primary);margin-right:5px;"></i>Available: <strong>' + formatCurrency(account.balance) + '</strong>';
+            } else {
+                el.style.display = 'none';
+            }
+            updatePaymentBreakdown();
+        }
+
+
+
+        async function submitIncome() {
+            const date = document.getElementById('incomeDate').value;
+            const amount = parseFloat(document.getElementById('incomeAmount').value) || 0;
+            const source = document.getElementById('incomeSource').value;
+            const accountId = parseInt(document.getElementById('incomeAccount').value);
+            const notes = document.getElementById('incomeNotes').value;
+            if (!date || !amount || !source || !accountId) { showToast('Please fill all required fields', 'error'); return; }
+            const account = AppState.accounts.find(a => a.id === accountId);
+            if (!account) return;
+            AppState.transactions.unshift({ id: Date.now(), type: 'income', date, amount, source, accountId, accountName: account.name, notes, category: 'Income' });
+            account.balance += amount;
+            await autoSync();
+            closeModal('modalAddIncome');
+            document.getElementById('incomeForm').reset();
+            showToast(`Income of ${formatCurrency(amount)} recorded successfully`, 'success');
+            refreshDashboard();
+        }
+
+        async function submitExpense() {
+            const date = document.getElementById('expenseDate').value;
+            const amount = parseFloat(document.getElementById('expenseAmount').value) || 0;
+            const category = document.getElementById('expenseCategory').value;
+            const accountId = parseInt(document.getElementById('expenseAccount').value);
+            const description = document.getElementById('expenseDescription').value;
+            if (!date || !amount || !category || !accountId || !description) { showToast('Please fill all required fields', 'error'); return; }
+            const account = AppState.accounts.find(a => a.id === accountId);
+            if (!account) return;
+            if (account.balance < amount) { showToast('Insufficient funds in selected account', 'error'); return; }
+            AppState.transactions.unshift({ id: Date.now(), type: 'expense', date, amount, category, accountId, accountName: account.name, description, notes: '' });
+            account.balance -= amount;
+            const budget = AppState.budgets.find(b => b.month === date.substring(0, 7) && b.category === category);
+            if (budget) {
+                budget.spent += amount;
+                if (budget.spent > budget.amount) showToast(`Budget exceeded for ${category}!`, 'warning');
+                else if (budget.spent / budget.amount > 0.8) showToast(`You have used ${Math.round(budget.spent / budget.amount * 100)}% of ${category} budget`, 'warning');
+            }
+            await autoSync();
+            closeModal('modalAddExpense');
+            document.getElementById('expenseForm').reset();
+            showToast(`Expense of ${formatCurrency(amount)} recorded successfully`, 'success');
+            refreshDashboard();
+        }
+
+        async function submitAccount() {
+            const name = document.getElementById('accountName').value;
+            const type = document.getElementById('accountType').value;
+            const balance = parseFloat(document.getElementById('accountBalance').value) || 0;
+            const notes = document.getElementById('accountNotes').value;
+            if (!name || !type) { showToast('Please fill all required fields', 'error'); return; }
+            AppState.accounts.push({ id: Date.now(), name, type, balance, openingBalance: balance, notes });
+            await autoSync();
+            closeModal('modalAddAccount');
+            document.getElementById('accountForm').reset();
+            showToast(`Account "${name}" created successfully`, 'success');
+            refreshAccounts();
+        }
+
+        function switchDebtType(type) {
+            AppState.currentDebtType = type;
+            document.getElementById('debtType').value = type;
+            document.getElementById('debtTypeOwe').classList.toggle('active', type === 'owe');
+            document.getElementById('debtTypeOwed').classList.toggle('active', type === 'owed');
+            document.getElementById('debtPersonLabel').textContent = type === 'owe' ? 'Creditor Name' : 'Debtor Name';
+            document.getElementById('debtAmountLabel').textContent = type === 'owe' ? 'Amount Borrowed (MWK)' : 'Amount Lent (MWK)';
+            document.getElementById('transactionFeeGroup').style.display = type === 'owe' ? 'block' : 'none';
+        }
+
+        let feeType = 'fixed';
+        function setFeeType(type) {
+            feeType = type;
+            document.getElementById('feeTypeFixed').classList.toggle('active', type === 'fixed');
+            document.getElementById('feeTypePercent').classList.toggle('active', type === 'percent');
+            document.getElementById('feeAddon').textContent = type === 'fixed' ? 'MWK' : '%';
+        }
+
+        function onExistingPersonSelect(sel) {
+            const name = sel.value;
+            if (name) {
+                document.getElementById('debtPerson').value = name;
+                const opt = sel.querySelector(`option[value="${name}"]`);
+                document.getElementById('debtPhone').value = opt?.dataset.phone || '';
+            } else {
+                document.getElementById('debtPerson').value = '';
+                document.getElementById('debtPhone').value = '';
+            }
+        }
+
+        async function submitDebt() {
+            const type = document.getElementById('debtType').value;
+            const person = document.getElementById('debtPerson').value;
+            const phone = document.getElementById('debtPhone').value;
+            const amount = parseFloat(document.getElementById('debtAmount').value) || 0;
+            const fee = parseFloat(document.getElementById('transactionFee').value) || 0;
+            const date = document.getElementById('debtDate').value;
+            const dueDate = document.getElementById('debtDueDate').value;
+            const notes = document.getElementById('debtNotes').value;
+            if (!person || !amount || !date || !dueDate) { showToast('Please fill all required fields', 'error'); return; }
+            let totalDebt = amount;
+            if (type === 'owe' && fee > 0) totalDebt = feeType === 'percent' ? amount + (amount * fee / 100) : amount + fee;
+            AppState.debts.push({ id: Date.now(), type, person, phone, amount, transactionFee: fee, totalDebt, date, dueDate, notes, status: 'outstanding', payments: [] });
+            await autoSync();
+            closeModal('modalAddDebt');
+            document.getElementById('debtForm').reset();
+            showToast(`Debt recorded successfully`, 'success');
+            refreshDebts();
+        }
+
+        async function submitBudget() {
+            const month = document.getElementById('budgetMonth').value;
+            const category = document.getElementById('budgetCategory').value;
+            const amount = parseFloat(document.getElementById('budgetAmount').value) || 0;
+            if (!month || !category || !amount) { showToast('Please fill all required fields', 'error'); return; }
+            const existing = AppState.budgets.find(b => b.month === month && b.category === category);
+            if (existing) existing.amount = amount;
+            else AppState.budgets.push({ id: Date.now(), month, category, amount, spent: 0 });
+            await autoSync();
+            closeModal('modalAddBudget');
+            document.getElementById('budgetForm').reset();
+            showToast(`Budget for ${category} set successfully`, 'success');
+            refreshBudget();
+        }
+
+        async function submitTransfer() {
+            const fromId = parseInt(document.getElementById('transferFrom').value);
+            const toId = parseInt(document.getElementById('transferTo').value);
+            const amount = parseFloat(document.getElementById('transferAmount').value) || 0;
+            const date = document.getElementById('transferDate').value;
+            const notes = document.getElementById('transferNotes').value;
+            if (!fromId || !toId || !amount || !date) { showToast('Please fill all required fields', 'error'); return; }
+            if (fromId === toId) { showToast('Cannot transfer to the same account', 'error'); return; }
+            const fromAcc = AppState.accounts.find(a => a.id === fromId);
+            const toAcc = AppState.accounts.find(a => a.id === toId);
+            if (!fromAcc || !toAcc) return;
+            if (fromAcc.balance < amount) { showToast('Insufficient funds', 'error'); return; }
+            fromAcc.balance -= amount;
+            toAcc.balance += amount;
+            AppState.transactions.unshift({ id: Date.now(), type: 'transfer', date, amount, fromAccount: fromAcc.name, toAccount: toAcc.name, fromId, toId, notes });
+            await autoSync();
+            closeModal('modalTransfer');
+            document.getElementById('transferForm').reset();
+            showToast(`Transferred ${formatCurrency(amount)} from ${fromAcc.name} to ${toAcc.name}`, 'success');
+            refreshDashboard();
+        }
+
+        async function submitPayment() {
+            const debtId = parseInt(document.getElementById('paymentDebtId').value);
+            const amount = parseFloat(document.getElementById('paymentAmount').value) || 0;
+            const feeRaw = parseFloat(document.getElementById('paymentFee').value) || 0;
+            const feeType = document.getElementById('payFeeFixed').classList.contains('active') ? 'fixed' : 'percent';
+            const fee = feeType === 'percent' ? (amount * feeRaw / 100) : feeRaw;
+            const totalDeducted = amount + fee;
+            const date = document.getElementById('paymentDate').value;
+            const notes = document.getElementById('paymentNotes').value;
+            const accountId = parseInt(document.getElementById('paymentAccountId').value);
+            if (!amount || !date) { showToast('Please fill all required fields', 'error'); return; }
+            if (!accountId) { showToast('Please select the account you are paying from', 'error'); return; }
+            const debt = AppState.debts.find(d => d.id === debtId);
+            if (!debt) return;
+            const account = AppState.accounts.find(a => a.id === accountId);
+            if (!account) { showToast('Account not found', 'error'); return; }
+            if (account.balance < totalDeducted) { showToast('Insufficient funds — need ' + formatCurrency(totalDeducted) + ' (payment + fee)', 'error'); return; }
+            const totalPaid = debt.payments.reduce((sum, p) => sum + p.amount, 0) + amount;
+            if (totalPaid > debt.totalDebt + 0.001) { showToast('Payment exceeds remaining balance', 'error'); return; }
+            // Deduct full amount (payment + fee) from account
+            account.balance -= totalDeducted;
+            // Record debt payment (only the debt portion settles the debt)
+            debt.payments.push({ amount, fee, totalDeducted, date, notes, accountId, accountName: account.name });
+            if (totalPaid >= debt.totalDebt - 0.001) debt.status = 'paid';
+            else if (totalPaid > 0) debt.status = 'partial';
+            // Record debt payment as transaction
+            AppState.transactions.unshift({ id: Date.now(), type: 'expense', date, amount, category: 'Debt Payment', accountId, accountName: account.name, description: 'Debt payment to ' + debt.person, notes });
+            // Record fee as separate transaction if applicable
+            if (fee > 0) {
+                AppState.transactions.unshift({ id: Date.now() + 1, type: 'expense', date, amount: fee, category: 'Bank Charges', accountId, accountName: account.name, description: 'Transfer fee — payment to ' + debt.person, notes: '' });
+            }
+            await autoSync();
+            closeModal('modalPayment');
+            document.getElementById('paymentForm').reset();
+            document.getElementById('paymentBreakdown').style.display = 'none';
+            const msg = fee > 0
+                ? 'Paid ' + formatCurrency(amount) + ' + ' + formatCurrency(fee) + ' fee = ' + formatCurrency(totalDeducted) + ' from ' + account.name
+                : 'Payment of ' + formatCurrency(amount) + ' from ' + account.name + ' recorded';
+            showToast(msg, 'success');
+            refreshDebts();
+            refreshDashboard();
+        }
+
+        function showPaymentModal(debtId) {
+            AppState.currentDebtId = debtId;
+            const debt = AppState.debts.find(d => d.id === debtId);
+            if (!debt) return;
+            document.getElementById('paymentDebtId').value = debtId;
+            document.getElementById('paymentDate').value = formatDate(new Date());
+            // Reset fields
+            const check = document.getElementById('fullPaymentCheck');
+            check.checked = false;
+            document.getElementById('fullPaymentTrack').style.background = '#cbd5e1';
+            document.getElementById('fullPaymentThumb').style.left = '3px';
+            document.getElementById('partialAmountGroup').style.opacity = '1';
+            document.getElementById('paymentAmount').readOnly = false;
+            document.getElementById('paymentAmount').value = '';
+            document.getElementById('paymentFee').value = '';
+            document.getElementById('paymentNotes').value = '';
+            document.getElementById('paymentBreakdown').style.display = 'none';
+            document.getElementById('paymentAccountBalance').style.display = 'none';
+            // Reset fee type
+            document.getElementById('payFeeFixed').classList.add('active');
+            document.getElementById('payFeePercent').classList.remove('active');
+            document.getElementById('payFeeAddon').textContent = 'MWK';
+            // Reset account picker trigger
+            document.getElementById('paymentAccountId').value = '';
+            const trigger = document.getElementById('paymentAccountTrigger');
+            if (trigger) {
+                trigger.innerHTML = '<span class="trigger-placeholder">Select account</span><i class="fas fa-chevron-down trigger-chevron"></i>';
+                trigger.classList.remove('filled');
+            }
+            // Populate summary strip
+            const totalPaid = debt.payments.reduce((s, p) => s + p.amount, 0);
+            const remaining = debt.totalDebt - totalPaid;
+            document.getElementById('paymentPersonName').textContent = debt.person + ' \u2014 ' + (debt.type === 'owe' ? 'I Owe' : 'Owed to Me');
+            document.getElementById('paymentTotalAmt').textContent = formatCurrency(debt.totalDebt);
+            document.getElementById('paymentPaidAmt').textContent = formatCurrency(totalPaid);
+            document.getElementById('paymentRemainingAmt').textContent = formatCurrency(remaining);
+            showModal('modalPayment');
+        }
+
+        function toggleFullPayment(checkbox) {
+            const debtId = parseInt(document.getElementById('paymentDebtId').value);
+            const debt = AppState.debts.find(d => d.id === debtId);
+            if (!debt) return;
+            const totalPaid = debt.payments.reduce((s, p) => s + p.amount, 0);
+            const remaining = debt.totalDebt - totalPaid;
+            const track = document.getElementById('fullPaymentTrack');
+            const thumb = document.getElementById('fullPaymentThumb');
+            if (checkbox.checked) {
+                track.style.background = 'var(--success)';
+                thumb.style.left = '21px';
+                document.getElementById('paymentAmount').value = remaining.toFixed(2);
+                document.getElementById('partialAmountGroup').style.opacity = '0.55';
+                document.getElementById('paymentAmount').readOnly = true;
+            } else {
+                track.style.background = '#cbd5e1';
+                thumb.style.left = '3px';
+                document.getElementById('paymentAmount').value = '';
+                document.getElementById('partialAmountGroup').style.opacity = '1';
+                document.getElementById('paymentAmount').readOnly = false;
+            }
+            updatePaymentBreakdown();
+        }
+
+        function setPayFeeType(type) {
+            document.getElementById('payFeeFixed').classList.toggle('active', type === 'fixed');
+            document.getElementById('payFeePercent').classList.toggle('active', type === 'percent');
+            document.getElementById('payFeeAddon').textContent = type === 'percent' ? '%' : 'MWK';
+            updatePaymentBreakdown();
+        }
+
+        function updatePaymentBreakdown() {
+            const amount = parseFloat(document.getElementById('paymentAmount').value) || 0;
+            const feeRaw = parseFloat(document.getElementById('paymentFee').value) || 0;
+            const isPercent = document.getElementById('payFeePercent').classList.contains('active');
+            const fee = isPercent ? (amount * feeRaw / 100) : feeRaw;
+            const total = amount + fee;
+            const breakdown = document.getElementById('paymentBreakdown');
+            if (amount > 0) {
+                breakdown.style.display = 'block';
+                document.getElementById('bdPayment').textContent = formatCurrency(amount);
+                document.getElementById('bdFee').textContent = formatCurrency(fee);
+                document.getElementById('bdTotal').textContent = formatCurrency(total);
+            } else {
+                breakdown.style.display = 'none';
+            }
+        }
+
+        function onPaymentAccountChange(sel) {
+            const acc = AppState.accounts.find(a => a.id === parseInt(sel.value));
+            const el = document.getElementById('paymentAccountBalance');
+            if (acc) {
+                el.style.display = 'block';
+                el.innerHTML = '<i class="fas fa-wallet" style="color:var(--primary);margin-right:5px;"></i>Available balance: <strong>' + formatCurrency(acc.balance) + '</strong>';
+            } else {
+                el.style.display = 'none';
+            }
+        }
+
+        function selectExportFormat(btn, format) { AppState.exportFormat = format; document.querySelectorAll('#modalExport .filter-chip').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+        function exportData() { const format = AppState.exportFormat; showToast(`Exporting data as ${format.toUpperCase()}...`, 'info'); setTimeout(() => { showToast(`Data exported successfully as ${format.toUpperCase()}`, 'success'); closeModal('modalExport'); }, 1500); }
+        function applyFilters() { showToast('Filters applied', 'success'); closeModal('modalFilterTransactions'); refreshTransactions(); }
+        function markAllRead() { AppState.notifications.forEach(n => n.read = true); autoSync(); refreshNotifications(); showToast('All notifications marked as read', 'success'); }
+        function logout() { showConfirm('Log Out', 'Are you sure you want to log out?', 'Log Out', 'btn-danger', () => { showPage('pageLogin'); showToast('Logged out successfully', 'success'); }); }
+
+        function backupToLocal() {
+            const data = JSON.stringify({ accounts: AppState.accounts, transactions: AppState.transactions, debts: AppState.debts, budgets: AppState.budgets, notifications: AppState.notifications }, null, 2);
+            const blob = new Blob([data], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `ccash_backup_${formatDate(new Date())}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Backup downloaded successfully', 'success');
+        }
+
+        function restoreFromLocal(input) {
+            const file = input.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    AppState.accounts = data.accounts || [];
+                    AppState.transactions = data.transactions || [];
+                    AppState.debts = data.debts || [];
+                    AppState.budgets = data.budgets || [];
+                    AppState.notifications = data.notifications || [];
+                    autoSync();
+                    refreshDashboard();
+                    showToast('Data restored successfully', 'success');
+                } catch (err) {
+                    showToast('Invalid backup file', 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function clearAllData() {
+            AppState.accounts = [];
+            AppState.transactions = [];
+            AppState.debts = [];
+            AppState.budgets = [];
+            AppState.notifications = [];
+            autoSync();
+            refreshDashboard();
+            showToast('All data cleared', 'success');
+        }
+
+        // ============================================
+        // Refresh Functions
+        // ============================================
+
+        function refreshDashboard() {
+            const totalBalance = AppState.accounts.reduce((sum, a) => sum + a.balance, 0);
+            const totalIncome = AppState.transactions.filter(t => t.type === 'income').reduce((sum, t) => sum + t.amount, 0);
+            const totalExpense = AppState.transactions.filter(t => t.type === 'expense').reduce((sum, t) => sum + t.amount, 0);
+            const debtOwed = AppState.debts.filter(d => d.type === 'owe' && d.status !== 'paid').reduce((sum, d) => sum + (d.totalDebt - d.payments.reduce((p, pay) => p + pay.amount, 0)), 0);
+            const debtOwing = AppState.debts.filter(d => d.type === 'owed' && d.status !== 'paid').reduce((sum, d) => sum + (d.totalDebt - d.payments.reduce((p, pay) => p + pay.amount, 0)), 0);
+            const netBalance = totalBalance + debtOwing - debtOwed;
+
+            document.getElementById('totalBalance').textContent = formatCurrency(totalBalance);
+            document.getElementById('monthlyIncome').textContent = formatCurrency(totalIncome);
+            document.getElementById('monthlyExpense').textContent = formatCurrency(totalExpense);
+            document.getElementById('statIncome').textContent = formatCurrency(totalIncome);
+            document.getElementById('statExpense').textContent = formatCurrency(totalExpense);
+            document.getElementById('statDebtOwed').textContent = formatCurrency(debtOwed);
+            document.getElementById('statNet').textContent = formatCurrency(netBalance);
+
+            const recent = AppState.transactions.slice(0, 5);
+            document.getElementById('recentTransactions').innerHTML = recent.length ? recent.map(t => `
+                <div class="transaction-item">
+                    <div class="transaction-icon ${t.type}"><i class="fas ${t.type === 'income' ? 'fa-arrow-down' : t.type === 'expense' ? 'fa-arrow-up' : 'fa-exchange-alt'}"></i></div>
+                    <div class="transaction-details">
+                        <div class="transaction-title">${t.source || t.description || t.category || 'Transfer'}</div>
+                        <div class="transaction-meta">${t.date} • ${t.accountName || t.fromAccount || ''}</div>
+                    </div>
+                    <div class="transaction-amount ${t.type}">${t.type === 'expense' ? '-' : '+'}${formatCurrency(t.amount)}</div>
+                </div>
+            `).join('') : `<div class="empty-state"><i class="fas fa-receipt"></i><h3>No transactions yet</h3><p>Add your first income or expense</p></div>`;
+
+            const upcoming = AppState.debts.filter(d => d.status !== 'paid').slice(0, 3);
+            document.getElementById('upcomingDebts').innerHTML = upcoming.length ? upcoming.map(d => {
+                const remaining = d.totalDebt - d.payments.reduce((p, pay) => p + pay.amount, 0);
+                return `
+                    <div class="debt-card ${d.status}">
+                        <div class="debt-header">
+                            <div><div class="debt-person">${d.person}</div><div class="debt-phone">${d.phone || 'No phone'}</div></div>
+                            <span class="debt-status ${d.status}">${d.status}</span>
+                        </div>
+                        <div class="debt-details">
+                            <div class="debt-detail"><div class="debt-detail-label">Total</div><div class="debt-detail-value">${formatCurrency(d.totalDebt)}</div></div>
+                            <div class="debt-detail"><div class="debt-detail-label">Remaining</div><div class="debt-detail-value text-danger">${formatCurrency(remaining)}</div></div>
+                            <div class="debt-detail"><div class="debt-detail-label">Due Date</div><div class="debt-detail-value">${d.dueDate}</div></div>
+                            <div class="debt-detail"><div class="debt-detail-label">Type</div><div class="debt-detail-value">${d.type === 'owe' ? 'I Owe' : 'Owed to Me'}</div></div>
+                        </div>
+                    </div>
+                `;
+            }).join('') : `<div class="empty-state"><i class="fas fa-check-circle"></i><h3>No outstanding debts</h3><p>All debts are settled</p></div>`;
+        }
+
+        function refreshAccounts() {
+            const search = document.getElementById('searchAccounts')?.value?.toLowerCase() || '';
+            const filtered = AppState.accounts.filter(a => a.name.toLowerCase().includes(search) || a.type.toLowerCase().includes(search));
+            const icons = { 'Salary Account': 'fa-briefcase', 'Airtel Money': 'fa-mobile-screen', 'TNM Mpamba': 'fa-mobile-screen-button', 'Bank Account': 'fa-building-columns', 'Savings Account': 'fa-piggy-bank', 'Business Account': 'fa-briefcase', 'Cash Wallet': 'fa-wallet', 'Custom': 'fa-star' };
+            const colors = ['#0F766E', '#059669', '#D97706', '#2563EB', '#7C3AED', '#DB2777', '#DC2626', '#0891B2'];
+            document.getElementById('accountsList').innerHTML = filtered.length ? filtered.map((a, i) => `
+                <div class="account-card">
+                    <div class="account-icon" style="background: linear-gradient(135deg, ${colors[i % colors.length]}, ${colors[(i + 1) % colors.length]});"><i class="fas ${icons[a.type] || 'fa-wallet'}"></i></div>
+                    <div class="account-info"><div class="account-name">${a.name}</div><div class="account-type">${a.type}</div></div>
+                    <div class="account-balance">${formatCurrency(a.balance)}</div>
+                </div>
+            `).join('') : `<div class="empty-state"><i class="fas fa-wallet"></i><h3>No accounts yet</h3><p>Create your first account to get started</p></div>`;
+        }
+
+        function refreshTransactions() {
+            const activeTab = document.querySelector('#transactionTabs .tab.active')?.dataset.filter || 'all';
+            let filtered = AppState.transactions;
+            if (activeTab !== 'all') filtered = filtered.filter(t => t.type === activeTab);
+            document.getElementById('allTransactions').innerHTML = filtered.length ? filtered.map(t => `
+                <div class="transaction-item">
+                    <div class="transaction-icon ${t.type}"><i class="fas ${t.type === 'income' ? 'fa-arrow-down' : t.type === 'expense' ? 'fa-arrow-up' : 'fa-exchange-alt'}"></i></div>
+                    <div class="transaction-details">
+                        <div class="transaction-title">${t.source || t.description || t.category || `${t.fromAccount} → ${t.toAccount}`}</div>
+                        <div class="transaction-meta">${t.date} • ${t.accountName || t.fromAccount || ''} ${t.category ? `• ${t.category}` : ''}</div>
+                    </div>
+                    <div class="transaction-amount ${t.type}">${t.type === 'expense' ? '-' : t.type === 'income' ? '+' : ''}${formatCurrency(t.amount)}</div>
+                </div>
+            `).join('') : `<div class="empty-state"><i class="fas fa-receipt"></i><h3>No transactions found</h3><p>Try adjusting your filters</p></div>`;
+        }
+
+        function refreshDebts() {
+            const activeTab = document.querySelector('#debtTabs .tab.active')?.dataset.tab || 'owe';
+            const filtered = AppState.debts.filter(d => d.type === activeTab);
+            document.getElementById('debtsContainer').innerHTML = filtered.length ? filtered.map(d => {
+                const totalPaid = d.payments.reduce((sum, p) => sum + p.amount, 0);
+                const remaining = d.totalDebt - totalPaid;
+                const progress = (totalPaid / d.totalDebt) * 100;
+                return `
+                    <div class="debt-card ${d.status}">
+                        <div class="debt-header">
+                            <div><div class="debt-person">${d.person}</div><div class="debt-phone">${d.phone || 'No phone'}</div></div>
+                            <span class="debt-status ${d.status}">${d.status}</span>
+                        </div>
+                        <div class="progress-bar"><div class="progress-fill ${progress >= 100 ? 'success' : progress > 50 ? 'warning' : 'danger'}" style="width: ${progress}%"></div></div>
+                        <div class="debt-details">
+                            <div class="debt-detail"><div class="debt-detail-label">Total Amount</div><div class="debt-detail-value">${formatCurrency(d.totalDebt)}</div></div>
+                            <div class="debt-detail"><div class="debt-detail-label">Total Paid</div><div class="debt-detail-value text-success">${formatCurrency(totalPaid)}</div></div>
+                            <div class="debt-detail"><div class="debt-detail-label">Remaining</div><div class="debt-detail-value text-danger">${formatCurrency(remaining)}</div></div>
+                            <div class="debt-detail"><div class="debt-detail-label">Due Date</div><div class="debt-detail-value">${d.dueDate}</div></div>
+                        </div>
+                        ${d.status !== 'paid' ? `<div class="mt-2"><button class="btn btn-primary btn-sm w-full" onclick="showPaymentModal(${d.id})"><i class="fas fa-money-bill-wave"></i> Record Payment</button></div>` : ''}
+                    </div>
+                `;
+            }).join('') : `<div class="empty-state"><i class="fas fa-hand-holding-dollar"></i><h3>No debts found</h3><p>Add a debt to track it here</p></div>`;
+        }
+
+        function refreshBudget() {
+            document.getElementById('budgetContainer').innerHTML = AppState.budgets.length ? AppState.budgets.map(b => {
+                const percent = Math.min((b.spent / b.amount) * 100, 100);
+                const remaining = b.amount - b.spent;
+                const isOver = b.spent > b.amount;
+                return `
+                    <div class="budget-item">
+                        <div class="budget-header">
+                            <div class="budget-name">${b.category}</div>
+                            <div class="badge ${isOver ? 'badge-danger' : percent > 80 ? 'badge-warning' : 'badge-success'}">${percent.toFixed(0)}% Used</div>
+                        </div>
+                        <div class="budget-amounts"><span>Budget: ${formatCurrency(b.amount)}</span><span>Spent: ${formatCurrency(b.spent)}</span></div>
+                        <div class="progress-bar"><div class="progress-fill ${isOver ? 'danger' : percent > 80 ? 'warning' : 'success'}" style="width: ${percent}%"></div></div>
+                        <div class="flex justify-between mt-2 text-xs"><span class="text-muted">Remaining: ${formatCurrency(remaining)}</span><span class="${isOver ? 'text-danger' : 'text-success'}">${isOver ? 'Over Budget!' : 'On Track'}</span></div>
+                    </div>
+                `;
+            }).join('') : `<div class="empty-state"><i class="fas fa-chart-pie"></i><h3>No budgets set</h3><p>Create a budget to start tracking spending</p></div>`;
+        }
+
+        function refreshReports() {
+            const totalIncome = AppState.transactions.filter(t => t.type === 'income').reduce((sum, t) => sum + t.amount, 0);
+            const totalExpense = AppState.transactions.filter(t => t.type === 'expense').reduce((sum, t) => sum + t.amount, 0);
+            const net = totalIncome - totalExpense;
+            const cats = {};
+            AppState.transactions.filter(t => t.type === 'expense').forEach(t => { cats[t.category] = (cats[t.category] || 0) + t.amount; });
+            const categoryHTML = Object.entries(cats).sort((a, b) => b[1] - a[1]).map(([cat, amount]) => `
+                <div class="flex items-center justify-between py-2" style="border-bottom: 1px solid var(--border-light);"><span class="font-semibold">${cat}</span><span class="font-mono text-danger">${formatCurrency(amount)}</span></div>
+            `).join('');
+
+            document.getElementById('reportsContainer').innerHTML = `
+                <div class="report-card">
+                    <div class="report-summary">
+                        <div class="report-stat"><div class="report-stat-value text-success">${formatCurrency(totalIncome)}</div><div class="report-stat-label">Total Income</div></div>
+                        <div class="report-stat"><div class="report-stat-value text-danger">${formatCurrency(totalExpense)}</div><div class="report-stat-label">Total Expenses</div></div>
+                        <div class="report-stat"><div class="report-stat-value ${net >= 0 ? 'text-success' : 'text-danger'}">${formatCurrency(net)}</div><div class="report-stat-label">Net Balance</div></div>
+                    </div>
+                </div>
+                <div class="report-card"><div class="card-header"><div class="card-title"><i class="fas fa-chart-pie"></i> Income vs Expenses</div></div><div class="chart-container"><canvas id="incomeExpenseChart"></canvas></div></div>
+                <div class="report-card"><div class="card-header"><div class="card-title"><i class="fas fa-chart-bar"></i> Spending by Category</div></div><div class="chart-container"><canvas id="categoryChart"></canvas></div><div class="mt-3">${categoryHTML}</div></div>
+                <div class="report-card"><div class="card-header"><div class="card-title"><i class="fas fa-chart-line"></i> Account Balances</div></div><div class="chart-container"><canvas id="accountChart"></canvas></div></div>
+                <div class="report-card"><div class="card-header"><div class="card-title"><i class="fas fa-hand-holding-dollar"></i> Debt Analysis</div></div><div class="chart-container"><canvas id="debtChart"></canvas></div></div>
+            `;
+            setTimeout(() => renderCharts(), 100);
+        }
+
+        function renderCharts() {
+            const colors = { primary: '#0F766E', secondary: '#F59E0B', success: '#10B981', danger: '#EF4444', warning: '#F59E0B', info: '#3B82F6', purple: '#8B5CF6', pink: '#EC4899' };
+            const income = AppState.transactions.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+            const expense = AppState.transactions.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+            const ieCtx = document.getElementById('incomeExpenseChart');
+            if (ieCtx) new Chart(ieCtx, { type: 'doughnut', data: { labels: ['Income', 'Expenses'], datasets: [{ data: [income, expense], backgroundColor: [colors.success, colors.danger], borderWidth: 0 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { font: { size: 11 } } } } } });
+            const catCtx = document.getElementById('categoryChart');
+            if (catCtx) { const c = {}; AppState.transactions.filter(t => t.type === 'expense').forEach(t => { c[t.category] = (c[t.category] || 0) + t.amount; }); new Chart(catCtx, { type: 'bar', data: { labels: Object.keys(c), datasets: [{ label: 'Amount (MWK)', data: Object.values(c), backgroundColor: colors.primary, borderRadius: 6 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } }, x: { grid: { display: false } } } } }); }
+            const accCtx = document.getElementById('accountChart');
+            if (accCtx) new Chart(accCtx, { type: 'bar', data: { labels: AppState.accounts.map(a => a.name), datasets: [{ label: 'Balance (MWK)', data: AppState.accounts.map(a => a.balance), backgroundColor: [colors.primary, colors.success, colors.warning, colors.info, colors.purple], borderRadius: 6 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } }, x: { grid: { display: false } } } } });
+            const debtCtx = document.getElementById('debtChart');
+            if (debtCtx) { const oweTotal = AppState.debts.filter(d => d.type === 'owe').reduce((s, d) => s + d.totalDebt, 0); const owedTotal = AppState.debts.filter(d => d.type === 'owed').reduce((s, d) => s + d.totalDebt, 0); new Chart(debtCtx, { type: 'pie', data: { labels: ['Money I Owe', 'Money Owed to Me'], datasets: [{ data: [oweTotal, owedTotal], backgroundColor: [colors.danger, colors.success], borderWidth: 0 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { font: { size: 11 } } } } } }); }
+        }
+
+        function refreshNotifications() {
+            document.getElementById('notificationsList').innerHTML = AppState.notifications.length ? AppState.notifications.map(n => `
+                <div class="transaction-item ${n.read ? 'opacity-60' : ''}" style="border-left: 3px solid ${n.type === 'danger' ? 'var(--danger)' : n.type === 'warning' ? 'var(--warning)' : 'var(--success)'};">
+                    <div class="transaction-icon ${n.type === 'danger' ? 'debt' : n.type === 'warning' ? 'debt' : 'income'}" style="width: 36px; height: 36px; font-size: 12px;"><i class="fas ${n.type === 'danger' ? 'fa-triangle-exclamation' : n.type === 'warning' ? 'fa-clock' : 'fa-check'}"></i></div>
+                    <div class="transaction-details"><div class="transaction-title">${n.title}</div><div class="transaction-meta">${n.message}</div></div>
+                    <div class="text-xs text-muted">${n.date}</div>
+                </div>
+            `).join('') : `<div class="empty-state"><i class="fas fa-bell-slash"></i><h3>No notifications</h3><p>You're all caught up!</p></div>`;
+        }
+
+        // ============================================
+        // Event Listeners
+        // ============================================
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedDark = localStorage.getItem('ccash_darkmode') === 'true';
+            if (savedDark) toggleTheme();
+            initDemoData();
+
+            // Pre-fill GitHub token if saved
+            const _savedToken = localStorage.getItem('ccash_github_token');
+            const _savedGist = localStorage.getItem('ccash_github_gist');
+            if (_savedToken) {
+                const tf = document.getElementById('githubToken');
+                if (tf) tf.value = _savedToken;
+            }
+            if (_savedGist) {
+                const gf = document.getElementById('githubGistId');
+                if (gf) gf.value = _savedGist;
+            }
+
+            // Try auto-connect if token exists
+            const savedToken = localStorage.getItem('ccash_github_token');
+            const savedGist = localStorage.getItem('ccash_github_gist');
+            if (savedToken) {
+                document.getElementById('loadingSubtext').textContent = 'Restoring GitHub connection...';
+                githubDB = new GitHubDB(savedToken, savedGist || null);
+                githubDB.read().then(data => {
+                    if (data) {
+                        AppState.accounts = data.accounts || [];
+                        AppState.transactions = data.transactions || [];
+                        AppState.debts = data.debts || [];
+                        AppState.budgets = data.budgets || [];
+                        AppState.notifications = data.notifications || [];
+                        AppState.github.connected = true;
+                        showToast('Connected to GitHub Gist database!', 'success');
+                    }
+                }).catch(() => {
+                    showToast('Could not connect to GitHub, using local data', 'warning');
+                }).finally(() => {
+                    setTimeout(() => document.getElementById('loadingScreen').classList.add('hidden'), 800);
+                });
+            } else {
+                setTimeout(() => document.getElementById('loadingScreen').classList.add('hidden'), 1500);
+            }
+
+            document.getElementById('loginForm').addEventListener('submit', (e) => { e.preventDefault(); showToast('Login successful!', 'success'); showPage('pagePIN'); });
+            document.getElementById('registerForm').addEventListener('submit', (e) => { e.preventDefault(); showToast('Account created successfully!', 'success'); showPage('pageLogin'); });
+            document.getElementById('forgotForm').addEventListener('submit', (e) => { e.preventDefault(); showToast('Reset link sent to your email!', 'success'); showPage('pageLogin'); });
+
+            document.querySelectorAll('#transactionTabs .tab').forEach(tab => { tab.addEventListener('click', () => { document.querySelectorAll('#transactionTabs .tab').forEach(t => t.classList.remove('active')); tab.classList.add('active'); refreshTransactions(); }); });
+            document.querySelectorAll('#debtTabs .tab').forEach(tab => { tab.addEventListener('click', () => { document.querySelectorAll('#debtTabs .tab').forEach(t => t.classList.remove('active')); tab.classList.add('active'); refreshDebts(); }); });
+            document.querySelectorAll('#reportTabs .tab').forEach(tab => { tab.addEventListener('click', () => { document.querySelectorAll('#reportTabs .tab').forEach(t => t.classList.remove('active')); tab.classList.add('active'); refreshReports(); }); });
+            document.getElementById('searchAccounts')?.addEventListener('input', refreshAccounts);
+            document.querySelectorAll('.modal-overlay').forEach(overlay => { overlay.addEventListener('click', (e) => { if (e.target === overlay) { overlay.classList.remove('open'); document.body.style.overflow = ''; } }); });
+            document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { document.querySelectorAll('.modal-overlay.open').forEach(m => { m.classList.remove('open'); document.body.style.overflow = ''; }); } });
+            refreshDashboard();
+        });
+
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('data:text/javascript;base64,' + btoa(`self.addEventListener('install', e => e.waitUntil(self.skipWaiting())); self.addEventListener('activate', e => e.waitUntil(self.clients.claim())); self.addEventListener('fetch', e => e.respondWith(fetch(e.request).catch(() => new Response('Offline'))));`)).catch(() => {});
+        }
+    </script>
+</body>
+</html>
